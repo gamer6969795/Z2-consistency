@@ -106,27 +106,38 @@ Lemma 3.37 needs, with a small fix. It should be checked with the author.
 ## Lemma 3.37: progress (fragment F₀)
 
 F₀ = the collapse-free core with empty finite functions: 0, Ω, 𝕀, +, φ,
-ψ_Ω, ψ_𝕀, † and ψ_S(a) (Def. 3.31.1–5 with f = ∅). File `OT1Core.lean`.
+ψ_Ω, ψ_𝕀, † and ψ_S(a) (Def. 3.31.1–5 with f = ∅). All results below are
+proved in Lean with no `sorry` (only propext, Classical.choice, Quot.sound).
 
-| Part of Lemma 3.37 (F₀) | Status |
-|---|---|
-| `<`, `=` and membership are total, terminating functions (decidability/computability) | **Proved**. Well-founded recursion with measure 10·(size) + tag; Lean checks every recursive call |
-| The total definition matches the tested `OT1.lean` | Differential test: 5 seeds, 162,500 ordered pairs + membership, 0 disagreements (`lake exe corediff [n] [seed]`) |
-| Irreflexivity: ¬(x < x) for all terms | **Proved** (`lt_irrefl`), plus `zero_lt`, `not_lt_zero` |
-| Trichotomy on OT terms (x < y ∨ x = y ∨ y < x) | Open |
-| Asymmetry / transitivity on OT terms | Open |
+| Part (F₀) | File | Status |
+|---|---|---|
+| `<`, `=`, membership total and terminating (decidability) | `OT1Core.lean` | **Proved** |
+| Total version = tested `OT1.lean` | `CoreDiffTest.lean` | 162,500 pairs, 0 disagreements |
+| Irreflexivity | `OT1Core.lean` | **Proved** |
+| K-set dichotomy / exclusivity (exactly one of K < a, a ≤ K) | `Lemma337.lean` | **Proved** (given trichotomy of the subterms) |
+| Lemma 3.19 (ψ_S(b) < S), ψ_Ω(b) < Ω, ψ_𝕀(b) < 𝕀, T < T^†, T^{†…†} ≮ T | `Lemma337.lean` | **Proved** (the paper proves 3.19 semantically) |
+| ψ vs ψ, same subscript (Props. 3.17.1, 3.17.4, 3.27 with π = κ): totality + asymmetry | `Lemma337.lean` | **Proved** relative to IH on smaller pairs |
+| Stable terms St ∪ {0} (cases 2–3): dagger normal form u^{†k} < v^{†m} ⟺ u < v ∨ (u = v ∧ k < m) | `Lemma337Dag.lean` | **Proved**; trichotomy reduces to the bases |
+| Case 4: ψ_{T^†}(b) vs S^† | `Lemma337Cross.lean` | **Proved** (reduces to the stable pair) |
+| 𝕀, Ω, ψ_Ω against other atoms | `Lemma337Cross.lean` | **Proved** |
+| ψ_S(b) vs ψ_𝕀(c) | `Lemma337PsiSI.lean` | Reduced to one side condition (open) |
+| ψ_S(b) vs ψ_{S'}(b'), S ≠ S' (5(a) / case 7) | | Open (same side condition, see below) |
+| Veblen layer (φ, +) and sums | | Open (standard, but long) |
+| Transitivity | | Open |
+| Assembling the induction on size(x) + size(y) (+ size(z)) | | Open |
 
-Design notes for the open parts:
-* The K-sets are never materialised: `Klt δ x a` decides K_δ(x) < a and
-  `Kge δ x b` decides b ≤ K_δ(x). This is what makes the termination
-  measure work (K-set elements are subterms of x).
-* Trichotomy and transitivity must use membership (isOT); they fail on
-  arbitrary syntax. The expected proof is by induction on size(x) + size(y)
-  (+ size(z)), with a case analysis over Def. 3.35 cases 1–5, 7 and the Veblen
-  layer, and lemmas of the form "x ∈ OT, y ∈ K_δ(x) ⇒ y ∈ OT and y is a
-  subterm of x". The ψ-ψ case (case 5, Prop. 3.27) is the core difficulty.
-  The paper proves the corresponding facts semantically (in ZFC + shrewd
-  cardinals); here they need syntactic proofs.
+### Where it is stuck
+
+The cross comparisons between ψ-terms with different subscripts need
+**T < ψ_{T^†}(b)** for T = ψ_𝕀(c'). Via case 5(b) this is
+K_{ψ_S(b)}(c') < b. Validity of T gives K_T(c') < c' < b (the last step by
+(12)), and `Klt_mono` would transfer it, but only given
+"y < T ⇒ y < ψ_S(b)" for the subterms y of c', which presupposes T < ψ_S(b).
+The paper avoids this circularity by working semantically (ψ_S(b) ∈ (T, S)
+by construction). Syntactically it has to be broken by structural recursion:
+compare each ψ-subterm y of c' with ψ_S(b) directly (y is smaller), inside
+**one combined induction proving trichotomy and transitivity together**,
+with a measure on triples. Designing that induction is the next step.
 
 ## What remains
 

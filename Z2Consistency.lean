@@ -6,3 +6,4 @@ import Z2Consistency.OT1Core
 import Z2Consistency.Lemma337
 import Z2Consistency.Lemma337Dag
 import Z2Consistency.Lemma337Cross
+import Z2Consistency.Lemma337PsiSI
