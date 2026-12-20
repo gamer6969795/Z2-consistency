@@ -123,28 +123,36 @@ proved in Lean with no `sorry` (only propext, Classical.choice, Quot.sound).
 | ψ_S(b) vs ψ_𝕀(c) | `Lemma337PsiSI.lean` | Reduced to one side condition (open) |
 | Veblen layer (φ vs φ, φ vs atom), sums, 0 | `Lemma337Veblen.lean` | **Proved** (no normal-form hypotheses needed) |
 | **Trichotomy for all of F₀, assembled** (`tri_F0`) | `Lemma337Main.lean` | **Proved, modulo one family**: ψ-terms with different non-Ω subscripts (`Hcross`) |
+| **Totality of the cross pairs** (ψ_S vs ψ_𝕀, ψ_S vs ψ_{S'}) | `Lemma337CrossTot.lean` | **Proved, no transitivity needed** |
+| **Trichotomy for F₀ assuming only cross-pair ASYMMETRY** (`tri_F0'`) | `Lemma337CrossTot.lean` | **Proved** |
 | Transitivity: stable terms, sums | `Lemma337Trans.lean` | **Proved** (from bases / heads and tails) |
 | Transitivity: same-subscript ψ, the 5(b)/5(b) combination | `Lemma337Trans.lean` | **Proved** |
 | Transitivity: same-subscript ψ, combinations with 5(c); Veblen layer; cross pairs | | Open |
 
 ### Where it is stuck
 
-1. **The cross family needs transitivity.** For ψ_𝕀(c) < ψ_S(b), with S over
-   base T = ψ_𝕀(c') and c' < b by (12), there are two ways the comparison
-   can go. If ψ_𝕀(c) < ψ_𝕀(c') via 5(b), then c < c' < b, and concluding
-   c < b is transitivity. If it is via 5(c), then c may be ≥ b, and
-   5(c)/5(d) for the pair (ψ_𝕀(c), ψ_S(b)) apply instead, through an
-   element of K(c') ⊆ K(S). The random pools never produced the second
-   situation; the proof has to cover it. So `Hcross` cannot be discharged
-   with trichotomy alone.
-2. **Same-subscript transitivity with 5(c).** In the (c)/(c) combination
-   there are z ∈ K(b2) with b1 ≤ z and z' ∈ K(b3) with b2 ≤ z', and an
-   element of K_{β1}(π, b3) that is ≥ b1 is needed. z' qualifies
-   (anti-monotonicity of K in δ), but it is only known to be ≥ b2, and
-   b2 < b1. Bridging this needs an auxiliary lemma relating the order of
-   x, y to the order of their K-set elements. This is the classic hard
-   step in syntactic linearity proofs for Buchholz-style collapsing
-   notations. The paper does it semantically.
+Everything in trichotomy is now proved except **asymmetry of the cross
+pairs**, and that needs transitivity:
+
+1. **Cross asymmetry needs transitivity.** Example: ψ_S(b) < ψ_{S'}(a) via
+   5(a) (S < S'), and the reverse via 5(c), i.e. b < a and a ≤ K_{ψ_{S'}(a)}(b).
+   To rule this out: every ψ-subterm w of b with w ≮ ψ_{S'}(a) satisfies
+   w ≮ S, since w < S < ψ_{S'}(a) would give w < ψ_{S'}(a) (transitivity).
+   So the K-element z lies in K_S(b), and z < b by validity. Then
+   z < b < a gives z < a (transitivity), contradicting a ≤ z. Both are
+   transitivity instances on smaller triples. All other sub-cases of cross
+   asymmetry close without transitivity, using `lt_dagN`.
+2. **Transitivity for same-subscript ψ through 5(c).** (b)/(b) is proved
+   (`trans_psi_same_bb`). For (c)/(c), ψ_π(b1) < ψ_π(b2) < ψ_π(b3) with
+   b3 < b2 < b1: the witness z' ∈ K_{β2}(π, b3) with b2 ≤ z' transfers to
+   K_{β1}(π, b3) (K anti-monotone in δ). If b1 ≤ z', done. If z' < b1 and
+   z' is the argument of w' = ψ_π(z') (same subscript), then β1 < w' must
+   go through 5(c), and that supplies an element of K_{β1}(π, z') ⊆
+   K_{β1}(π, b3) that is ≥ b1. Done. **Open:** w' with a different
+   subscript (e.g. π = Ω and w' = ψ_𝕀(z')), where β1 < w' holds trivially
+   and gives no witness. This is the classic hard step. Arai (and
+   Buchholz-style treatments) handle it semantically: < agrees with the
+   order of the denoted ordinals.
 
 **Next design step:** one induction proving `Tri` (pairs) and `Trans`
 (triples) together, measured by the total size, with the auxiliary
