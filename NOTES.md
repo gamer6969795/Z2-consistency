@@ -1,54 +1,126 @@
 # Formalization notes: OT(𝕀_N) (arXiv:2311.12459v4, §3)
 
+## Summary
+
+| | |
+|---|---|
+| Executable OT(𝕀_1) (core + one level of Mostowski collapse) | `Z2Consistency/OT1.lean` |
+| Randomised order tests | `Z2Consistency/OT1Test.lean`, run `lake exe ot1test [poolSize] [seed]` |
+| Core (no collapse): 6 pools × 1,500 terms | **0 violations** |
+| With collapse, Def. 3.34 as written: pool of 300, seed 1 | **15,941 violations** (all involve collapsed terms) |
+| With collapse, candidate repair of Def. 3.34: seeds 1–5 | **0 violations** (see table below) |
+| Lemma 3.37 (computable linear order) | **Not proved**: this is where the work stops |
+
 ## Finding 1: Lemma 3.37 is stated without proof
 
-Lemma 3.37 says "(OT(𝕀_N), <) is a computable linear order", with < and =
-decidable and membership decidable. The paper gives no proof (p. 21): the text
-moves straight on to Prop. 3.38. Formalizing the lemma is therefore
-**new verification work**, not a transcription of an existing argument.
+Lemma 3.37 (p. 21) says "(OT(𝕀_N), <) is a computable linear order", with < and
+= decidable and membership decidable. The paper gives no proof; the next
+statement is Prop. 3.38. The lemma is used in §7 to code terms as natural numbers.
 
 ## Finding 2: the order is not given as one self-contained definition
 
 Before Def. 3.34 (p. 20), the order on general terms is said to be defined
 "according to Lemmas 3.16 and 3.19, Propositions 3.17, 3.20, and 3.27, and
-Corollary 3.23, provided that α ∈ C_γ(δ) is replaced by K_δ(α) < γ".
-Those results are proved *semantically*, in ZFC + "𝕀_N is regular and the
-N-shrewd cardinals are stationary in it" (§3.2). Def. 3.35 gives only the
-cases for strongly critical terms. A computable `<` has to be reconstructed
-by combining:
+Corollary 3.23". Those results are proved semantically, in ZFC + shrewd
+cardinals (§3.2). Def. 3.35 gives cases 1–8 for strongly critical terms only.
+`OT1.lean` reconstructs a single algorithm (see "Reconstruction choices").
 
-- Prop. 3.17: ψ_{𝕀_N} and ψ_Ω comparisons, Ω^{†N(k)} < ψ_{𝕀_N}(b), the † iterates
-- Lemma 3.19 / Cor. 3.23: ψ^f_κ(a) < κ
-- Prop. 3.20: α^{†j} < ψ^f_S(a) for j < i
-- Prop. 3.27: comparing ψ^f_π(b) with ψ^g_κ(a) (six cases; the same as Def. 3.35.5)
-- Def. 3.35: cases 1–8 (Ω, the †-terms, ψ-terms, collapsed terms, ≺_R)
-- standard Veblen / Cantor-normal-form comparison for + and φ
+## Finding 3: as written, Def. 3.34 leaves out a case, and < is not total
 
-## Finding 3: one simultaneous recursion
+**Claim in the paper (p. 21, after Def. 3.34):** "For each strongly critical
+number Ω < α < 𝕀_N, there exists a (unique) S ∈ SSt such that α ≺^R S iff
+α ∉ St."
 
-OT(𝕀_N) membership (Def. 3.31), the K-sets K_X(α), M_ρ = C_b(ρ) (Def. 3.30),
-the collapse α[ρ/S] (Def. 3.33) and < (Def. 3.35) all refer to each other.
-In Lean this needs one mutually recursive definition, with termination by
-term length ℓα, or a definition by well-founded recursion on pairs.
+**Counterexample to the definition as written.** Let ρ = ψ_{0†}(ω^ω) and let
+τ = ψ_𝕀(0)[ρ/0†] = ψ_{𝕀[ρ]}(0) (Def. 3.33.3). The paper itself lists
+τ = ψ_{𝕀_N[ρ]}(c) in the chain displayed on p. 20. τ and τ† are strongly
+critical and not in St, so by the claim they should be ≺^R 0†. But Def. 3.34.1
+only puts π, S^{†⃗i}[π/S], 𝕀_N[π] and π^{†⃗i} ≺^R κ for π ≺ κ ⪯ S ∈ SSt^M,
+and τ ≺ 𝕀_N[ρ], where 𝕀_N[ρ] ∉ SSt^M. So τ is ≺^R nothing.
 
-## Supporting machinery needed (§3, pp. 6–15)
+**Consequence.** Take x = ψ^{ω↦𝕀}_{ψ_𝕀(1)†}(ψ_Ω(ω)), an ordinary term above 0†.
+Semantically τ† < 0† < x. But none of the cases 1–8 of Def. 3.35 yields
+τ† < x or x < τ†: cases 2–4 need τ ∈ St, case 5 needs ψ-terms, case 6 needs
+one side in St, case 7 needs τ† ≺^R 0† (missing), and case 8 needs the same S
+on both sides. The tests find thousands of such pairs (all "neither", no
+"both").
 
-1. θ̃_b(ξ; Λ) and the base-Λ normal form (Defs. 3.1, 3.2) for ordinals < Γ(𝕀_N)
-2. Finite functions f : 𝕀_N → Γ(𝕀_N), the relation f <^c_Λ ξ (Def. 3.4)
-3. Irreducibility (Def. 3.24) and f <^b_lx g (Def. 3.25)
-4. ≺ and ⪯ (Def. 3.28), Ψ and Ψ_S (Def. 3.29), p₀ and M_α (Def. 3.30)
-5. ≺_R and L(S) (Def. 3.34)
+**Candidate repair (tested, not proved).** Extend Def. 3.34.1 so that
+a term whose ≺-chain ends at 𝕀_N[π] is ≺^R 𝕀_N[π] (and hence, by 3.34.2,
+≺^R everything that 𝕀_N[π] is ≺^R). In `OT1.lean` this is the switch
+`repair34` (currently `true`).
 
-## Plan, in order
+| Pool | Collapsed SC terms | Def. 3.34 as written | With repair |
+|---|---|---|---|
+| 300 terms, seed 1 | ~100 | 15,941 violations | 0 |
+| 250 terms, seed 2 | 94 | (not run) | 0 |
+| 250 terms, seed 3 | 101 | (not run) | 0 |
+| 250 terms, seeds 4, 5 | ~100 each | (not run) | 0 |
 
-1. Veblen/CNF layer over abstract strongly-critical atoms (an extension of `CNF.lean`)
-2. θ̃ normal forms and finite functions (items 1–3 above)
-3. Simultaneous definition of OT(𝕀_1), K_X, ·[ρ/S], < for N = 1
-4. Property-test < (transitivity, totality, antisymmetry) on random OT(𝕀_1)
-   terms in Lean `#eval` before attempting proofs
-5. Prove Lemma 3.37 for N = 1
-6. Instantiate `NotationSystem` in `Skeleton.lean` with OT(𝕀_1)
+To reproduce the failure, set `def repair34 : Bool := false` in `OT1.lean`,
+then run `lake build ot1test && lake exe ot1test 300 1`.
 
-Well-foundedness of OT(𝕀_N) (assumed in Thm. 1.1's proof: "we prove
-Theorem 1.1 assuming that the notation system OT(𝕀_N) is a well ordering")
-remains the TI hypothesis of the skeleton.
+This is evidence, not a proof. It suggests an omission in Def. 3.34 that
+Lemma 3.37 needs, with a small fix. It should be checked with the author.
+
+## Reconstruction choices (`-- RECON:` in `OT1.lean`)
+
+1. **ψ_Ω and ψ_𝕀 in case 5.** Def. 3.35.5 is applied with ψ_Ω(b) = ψ^∅_Ω(b),
+   ψ_𝕀(b) = ψ^∅_𝕀(b). This matches Props. 3.17.1 and 3.17.4.
+2. **Comparisons Def. 3.35 omits.** "α < 𝕀 for strongly critical α ≠ 𝕀"
+   (Lemma 3.16), and "ψ_Ω(b) < α for strongly critical α ∉ {ψ_Ω(·)}"
+   (Def. 3.8.4: ψ_Ω(b) < Ω, then case 1). Literally, ψ_Ω(b) < 0† is not
+   derivable from cases 1–8.
+3. **0 in cases 2–4.** T, S range over St ∪ {0}, so that 0† is covered
+   (Def. 3.31.1, Prop. 3.32.2).
+4. **Cases 6 and 8 with β0 = S** (β = ρ itself). Allowed in case 8 (needed:
+   without it, ordinary ψ-terms are incomparable with 𝕀[ρ]), except when
+   both sides are trivial, which reads "β < α iff β < α". In case 6 the
+   trivial instance is always self-referential and is skipped.
+5. **Uncollapsing (Def. 3.45)** is given existentially. It is computed by
+   inverting Def. 3.33 syntactically. The candidates for ρ are read off the
+   markers 𝕀_N[ρ] and S^{†⃗i}[ρ/S], and a candidate is kept only if
+   collapsing it again reproduces the term.
+6. **One level of collapse only** (S ∈ SSt, not SSt^M).
+7. **θ̃ normal form.** 𝕀^ζ with ζ a fixed point is written θ̃_{ω^β}(η) only
+   when ζ = φ_β(𝕀·η) exactly; other values (e.g. ε_{𝕀+1}) have no NF (6)
+   and are rejected as finite-function values.
+8. **Def. 3.31.6, choice of d.** d = max((supp f ∪ supp g) ∩ c), or 0. Any
+   admissible d must be ≥ this, and this one makes the conditions weakest.
+
+## Test design and power
+
+* Terms are generated by applying constructors to pool terms and kept only
+  if `isOT` accepts them. Finite-function arguments and values are drawn from
+  {0, Ω, 𝕀}-generated terms so that (11) can hold.
+* The checks are irreflexivity, trichotomy (all pairs) and transitivity
+  (200,000 sampled triples), plus 15 facts from the paper.
+* **Mutation test** (errors introduced on purpose): weakening case 5(c) →
+  475,908 violations; changing `<` to `≤` in case 3(a) → 17,500 violations
+  and a failed fact. Dropping the K-condition in case 5(e) was **not**
+  detected: on these pools that condition never decides a comparison. Open
+  question: is it redundant, or are the pools too small?
+* `lt` is memoised (it is a disjunction of cases whose negative answers are
+  expensive). Checked: the cache does not change results.
+
+## What remains
+
+1. **Lemma 3.37 for N = 1, collapse-free core**: irreflexivity, trichotomy,
+   transitivity, and termination of the simultaneous recursion (membership,
+   K-sets, <).
+2. The same with the collapse layer and the repaired Def. 3.34.
+3. Nested collapses (S ∈ SSt^M), then N > 1.
+4. Instantiate `NotationSystem` in `Skeleton.lean` with OT(𝕀_1).
+
+Well-foundedness of OT(𝕀_N) is assumed in the paper's Thm. 1.1 ("We prove
+Theorem 1.1 assuming that the notation system OT(𝕀_N) is a well ordering"),
+and is the TI hypothesis of the skeleton.
+
+## Related work
+
+* H. Towsner, *Proofs That Modify Proofs* (arXiv:2403.17922, work in progress):
+  an independent ordinal analysis of Z₂, so far "qualitative" (no explicit
+  notation system). Its architecture (embedding, `Reduce`, collapsing,
+  subformula property) matches `GentzenAnalysis` in `Skeleton.lean`.
+* H. Towsner, *Proofs That Modify Proofs, 1/2* (arXiv:2506.16491): the same
+  method at the strength of parameter-free Π¹₂-CA, with worked ordinal bounds.

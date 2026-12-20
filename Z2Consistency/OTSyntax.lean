@@ -38,7 +38,7 @@ inductive Term where
   | dag : Nat → Term → Term
   | INbr : Term → Term
   | coll : Term → Term → Term → Term
-  deriving Repr, Inhabited
+  deriving Repr, Inhabited, BEq, Hashable
 
 open Term
 

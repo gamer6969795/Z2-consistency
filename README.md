@@ -15,8 +15,24 @@ The project uses core Lean only (no Mathlib). Build it with `lake build`.
 | `Z2Consistency/Skeleton.lean` | TI ↔ well-foundedness; Gentzen's reduction argument in abstract form; transfinite induction carried down along order embeddings; the union step Z₂ = ⋃ₙ Σ¹ₙ₊₂-DC+BI ⟹ Con(Z₂) from TI(OT(𝕀_ω)); a check that the hypotheses can all hold; a counterexample showing TI can't be dropped | Proved, no `sorry` |
 | `Z2Consistency/CNF.lean` | Cantor-normal-form layer: a computable comparison, proved to be a strict total order | Proved, no `sorry` |
 | `Z2Consistency/OTSyntax.lean` | Term syntax of OT(𝕀_N): constructors 0, Ω, 𝕀_N, +, φ, ψ_Ω, ψ_𝕀, ψ^f_κ, †i, 𝕀_N[·], ·[·/·]; immediate subterms k(α), m(α), fld, ℓα, ≺-chains | Definitions only |
+| `Z2Consistency/OT1.lean` | Executable OT(𝕀_1): ordinal arithmetic, θ̃ normal forms, finite functions (<ᶜ, irreducibility, <_lx), K-sets, membership (Def. 3.31), Mostowski collapse (Def. 3.33), ≺^R (Def. 3.34), the order (Def. 3.35 cases 1–8) | Executable, `partial`, tested; nothing proved |
+| `Z2Consistency/OT1Test.lean` | Random-pool tests of irreflexivity, trichotomy and transitivity, plus facts from the paper. Run `lake exe ot1test [poolSize] [seed]` | 0 violations with the Def. 3.34 repair |
+
+## Main finding so far
+
+As written, **Def. 3.34 leaves out a case**: collapsed terms such as
+ψ_{𝕀_N[ρ]}(c) (which the paper itself uses on p. 20) are ≺^R nothing.
+Def. 3.35 then cannot compare them with terms in other L(S), and the order
+is **not total** (15,941 incomparable pairs in a 300-term pool). A one-clause
+extension of Def. 3.34 removes every violation in all test pools. Lemma 3.37,
+which asserts that the order is a computable linear order, is stated in the
+paper without proof. Details, the reconstruction choices, and how to
+reproduce the result are in `NOTES.md`.
 
 **What is *not* verified yet:** all of Arai's actual mathematics. The embedding
 of Z₂-fragment proofs, cut elimination, the definition of OT(𝕀_N), its
 order, and its well-foundedness enter `Skeleton.lean` as hypotheses (fields
 of `GentzenAnalysis` and `Z2Shape`). See `NOTES.md` for the roadmap.
+
+Related work: H. Towsner, *Proofs That Modify Proofs* (arXiv:2403.17922),
+an independent, so far qualitative, ordinal analysis of Z₂.

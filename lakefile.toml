@@ -3,3 +3,7 @@ defaultTargets = ["Z2Consistency"]
 
 [[lean_lib]]
 name = "Z2Consistency"
+
+[[lean_exe]]
+name = "ot1test"
+root = "Z2Consistency.OT1Test"
