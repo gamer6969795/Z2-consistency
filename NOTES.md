@@ -121,23 +121,35 @@ proved in Lean with no `sorry` (only propext, Classical.choice, Quot.sound).
 | Case 4: ψ_{T^†}(b) vs S^† | `Lemma337Cross.lean` | **Proved** (reduces to the stable pair) |
 | 𝕀, Ω, ψ_Ω against other atoms | `Lemma337Cross.lean` | **Proved** |
 | ψ_S(b) vs ψ_𝕀(c) | `Lemma337PsiSI.lean` | Reduced to one side condition (open) |
-| ψ_S(b) vs ψ_{S'}(b'), S ≠ S' (5(a) / case 7) | | Open (same side condition, see below) |
-| Veblen layer (φ, +) and sums | | Open (standard, but long) |
-| Transitivity | | Open |
-| Assembling the induction on size(x) + size(y) (+ size(z)) | | Open |
+| Veblen layer (φ vs φ, φ vs atom), sums, 0 | `Lemma337Veblen.lean` | **Proved** (no normal-form hypotheses needed) |
+| **Trichotomy for all of F₀, assembled** (`tri_F0`) | `Lemma337Main.lean` | **Proved, modulo one family**: ψ-terms with different non-Ω subscripts (`Hcross`) |
+| Transitivity: stable terms, sums | `Lemma337Trans.lean` | **Proved** (from bases / heads and tails) |
+| Transitivity: same-subscript ψ, the 5(b)/5(b) combination | `Lemma337Trans.lean` | **Proved** |
+| Transitivity: same-subscript ψ, combinations with 5(c); Veblen layer; cross pairs | | Open |
 
 ### Where it is stuck
 
-The cross comparisons between ψ-terms with different subscripts need
-**T < ψ_{T^†}(b)** for T = ψ_𝕀(c'). Via case 5(b) this is
-K_{ψ_S(b)}(c') < b. Validity of T gives K_T(c') < c' < b (the last step by
-(12)), and `Klt_mono` would transfer it, but only given
-"y < T ⇒ y < ψ_S(b)" for the subterms y of c', which presupposes T < ψ_S(b).
-The paper avoids this circularity by working semantically (ψ_S(b) ∈ (T, S)
-by construction). Syntactically it has to be broken by structural recursion:
-compare each ψ-subterm y of c' with ψ_S(b) directly (y is smaller), inside
-**one combined induction proving trichotomy and transitivity together**,
-with a measure on triples. Designing that induction is the next step.
+1. **The cross family needs transitivity.** For ψ_𝕀(c) < ψ_S(b), with S over
+   base T = ψ_𝕀(c') and c' < b by (12), there are two ways the comparison
+   can go. If ψ_𝕀(c) < ψ_𝕀(c') via 5(b), then c < c' < b, and concluding
+   c < b is transitivity. If it is via 5(c), then c may be ≥ b, and
+   5(c)/5(d) for the pair (ψ_𝕀(c), ψ_S(b)) apply instead, through an
+   element of K(c') ⊆ K(S). The random pools never produced the second
+   situation; the proof has to cover it. So `Hcross` cannot be discharged
+   with trichotomy alone.
+2. **Same-subscript transitivity with 5(c).** In the (c)/(c) combination
+   there are z ∈ K(b2) with b1 ≤ z and z' ∈ K(b3) with b2 ≤ z', and an
+   element of K_{β1}(π, b3) that is ≥ b1 is needed. z' qualifies
+   (anti-monotonicity of K in δ), but it is only known to be ≥ b2, and
+   b2 < b1. Bridging this needs an auxiliary lemma relating the order of
+   x, y to the order of their K-set elements. This is the classic hard
+   step in syntactic linearity proofs for Buchholz-style collapsing
+   notations. The paper does it semantically.
+
+**Next design step:** one induction proving `Tri` (pairs) and `Trans`
+(triples) together, measured by the total size, with the auxiliary
+K-set/order lemma as a third component. The finished lemmas above are
+already stated in the "from the induction hypothesis" form that this needs.
 
 ## What remains
 

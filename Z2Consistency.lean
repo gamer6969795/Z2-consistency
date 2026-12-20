@@ -9,3 +9,4 @@ import Z2Consistency.Lemma337Cross
 import Z2Consistency.Lemma337PsiSI
 import Z2Consistency.Lemma337Veblen
 import Z2Consistency.Lemma337Main
+import Z2Consistency.Lemma337Trans
