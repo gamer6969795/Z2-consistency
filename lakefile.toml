@@ -1,0 +1,5 @@
+name = "z2-consistency"
+defaultTargets = ["Z2Consistency"]
+
+[[lean_lib]]
+name = "Z2Consistency"
