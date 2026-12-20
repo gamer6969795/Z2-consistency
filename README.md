@@ -16,6 +16,8 @@ The project uses core Lean only (no Mathlib). Build it with `lake build`.
 | `Z2Consistency/CNF.lean` | Cantor-normal-form layer: a computable comparison, proved to be a strict total order | Proved, no `sorry` |
 | `Z2Consistency/OTSyntax.lean` | Term syntax of OT(𝕀_N): constructors 0, Ω, 𝕀_N, +, φ, ψ_Ω, ψ_𝕀, ψ^f_κ, †i, 𝕀_N[·], ·[·/·]; immediate subterms k(α), m(α), fld, ℓα, ≺-chains | Definitions only |
 | `Z2Consistency/OT1.lean` | Executable OT(𝕀_1): ordinal arithmetic, θ̃ normal forms, finite functions (<ᶜ, irreducibility, <_lx), K-sets, membership (Def. 3.31), Mostowski collapse (Def. 3.33), ≺^R (Def. 3.34), the order (Def. 3.35 cases 1–8) | Executable, `partial`, tested; nothing proved |
+| `Z2Consistency/OT1Core.lean` | Toward Lemma 3.37 on fragment F₀ (collapse-free, f = ∅): **total** definitions of `<`, K-set tests and membership, with termination proved; `lt_irrefl` proved | Decidability + irreflexivity proved; trichotomy/transitivity open |
+| `Z2Consistency/CoreDiffTest.lean` | Differential test of `OT1Core` against `OT1` (`lake exe corediff [n] [seed]`) | 0 disagreements |
 | `Z2Consistency/OT1Test.lean` | Random-pool tests of irreflexivity, trichotomy and transitivity, plus facts from the paper. Run `lake exe ot1test [poolSize] [seed]` | 0 violations with the Def. 3.34 repair |
 
 ## Main finding so far

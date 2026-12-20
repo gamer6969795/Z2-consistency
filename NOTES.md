@@ -103,11 +103,36 @@ Lemma 3.37 needs, with a small fix. It should be checked with the author.
 * `lt` is memoised (it is a disjunction of cases whose negative answers are
   expensive). Checked: the cache does not change results.
 
+## Lemma 3.37: progress (fragment F₀)
+
+F₀ = the collapse-free core with empty finite functions: 0, Ω, 𝕀, +, φ,
+ψ_Ω, ψ_𝕀, † and ψ_S(a) (Def. 3.31.1–5 with f = ∅). File `OT1Core.lean`.
+
+| Part of Lemma 3.37 (F₀) | Status |
+|---|---|
+| `<`, `=` and membership are total, terminating functions (decidability/computability) | **Proved**. Well-founded recursion with measure 10·(size) + tag; Lean checks every recursive call |
+| The total definition matches the tested `OT1.lean` | Differential test: 5 seeds, 162,500 ordered pairs + membership, 0 disagreements (`lake exe corediff [n] [seed]`) |
+| Irreflexivity: ¬(x < x) for all terms | **Proved** (`lt_irrefl`), plus `zero_lt`, `not_lt_zero` |
+| Trichotomy on OT terms (x < y ∨ x = y ∨ y < x) | Open |
+| Asymmetry / transitivity on OT terms | Open |
+
+Design notes for the open parts:
+* The K-sets are never materialised: `Klt δ x a` decides K_δ(x) < a and
+  `Kge δ x b` decides b ≤ K_δ(x). This is what makes the termination
+  measure work (K-set elements are subterms of x).
+* Trichotomy and transitivity must use membership (isOT); they fail on
+  arbitrary syntax. The expected proof is by induction on size(x) + size(y)
+  (+ size(z)), with a case analysis over Def. 3.35 cases 1–5, 7 and the Veblen
+  layer, and lemmas of the form "x ∈ OT, y ∈ K_δ(x) ⇒ y ∈ OT and y is a
+  subterm of x". The ψ-ψ case (case 5, Prop. 3.27) is the core difficulty.
+  The paper proves the corresponding facts semantically (in ZFC + shrewd
+  cardinals); here they need syntactic proofs.
+
 ## What remains
 
-1. **Lemma 3.37 for N = 1, collapse-free core**: irreflexivity, trichotomy,
-   transitivity, and termination of the simultaneous recursion (membership,
-   K-sets, <).
+1. **Lemma 3.37 for F₀**: trichotomy and transitivity (see above). Then
+   extend to non-empty finite functions (3.31.5 with f ≠ ∅, 3.31.6, which
+   need the θ̃ / <_lx machinery in a total form).
 2. The same with the collapse layer and the repaired Def. 3.34.
 3. Nested collapses (S ∈ SSt^M), then N > 1.
 4. Instantiate `NotationSystem` in `Skeleton.lean` with OT(𝕀_1).

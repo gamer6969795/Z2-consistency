@@ -2,3 +2,4 @@ import Z2Consistency.Skeleton
 import Z2Consistency.CNF
 import Z2Consistency.OTSyntax
 import Z2Consistency.OT1
+import Z2Consistency.OT1Core
