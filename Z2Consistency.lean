@@ -11,3 +11,7 @@ import Z2Consistency.Lemma337Veblen
 import Z2Consistency.Lemma337Main
 import Z2Consistency.Lemma337Trans
 import Z2Consistency.Lemma337CrossTot
+import Z2Consistency.Sem.Basic
+import Z2Consistency.Sem.Hull
+import Z2Consistency.Sem.Bound
+import Z2Consistency.Sem.Closure
