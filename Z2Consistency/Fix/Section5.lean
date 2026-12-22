@@ -10,8 +10,8 @@
   (besides the one-point functions {Λ0 ↦ 𝕀·3}, {Λ0 ↦ 𝕀} of Lemma 5.1).
   Both operations are shown to preserve the strengthened irreducibility of Fix/Order.
   SCOPE: supports ⊂ ω, i.e. finite gaps.  The actual gaps in §5 are infinite (Λ0 - b = Λ0),
-  where the values leave the class formalised here (Finding 6); the argument is the same but
-  is not formalised for that case.
+  where the values leave the class formalised here (Finding 6); see
+  Fix/General.lean for the general case.
   Value lists as in Fix/Step.lean; a special function is `l ++ [s' + Λ]`, s' = g'(s(g)).
 -/
 import Z2Consistency.Fix.Step

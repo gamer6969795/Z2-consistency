@@ -47,10 +47,10 @@ theorem |Z₂| = ψ_Ω(𝕀_ω) is false.
 
 **Repair of the third finding (`Z2Consistency/Fix/`):** comparing finite functions by the
 ordinal o(f) of Def. 6.1 (digits kept), with a stricter irreducibility, is proved to be a
-linear well-order for arbitrary supports (values below ε_{Λ+1}). For supports in ω it is also
-proved that each step of Def. 3.31.6 goes down in it (Lemma 6.2) and that the functions built
-in §5 keep the stricter irreducibility. Not yet done: values ≥ ε_{Λ+1}, the last two results
-for transfinite supports, the full Lemma 3.37 with finite functions, Props. 3.26/3.27.
+linear well-order, each step of Def. 3.31.6 is proved to go down in it (Lemma 6.2), and the
+functions built in §5 are proved to keep the stricter irreducibility: for arbitrary supports and
+values up to Γ(Λ) (`Fix/General.lean`). Not yet done: the full Lemma 3.37 with finite
+functions, Props. 3.26/3.27, and the rest of the paper with the new order.
 
 **Fourth finding (Finding 6):** Def. 3.31.2 admits only terms below ε(𝕀_N), but §5 uses finite
 functions with larger values. This looks like an oversight in the definition.

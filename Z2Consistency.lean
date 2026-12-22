@@ -28,3 +28,5 @@ import Z2Consistency.Fix.Exponents
 import Z2Consistency.Fix.Step
 import Z2Consistency.Fix.Section5
 import Z2Consistency.Fix.Transfinite
+import Z2Consistency.Fix.Values
+import Z2Consistency.Fix.General

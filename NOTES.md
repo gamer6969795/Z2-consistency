@@ -145,12 +145,22 @@ finds 153 transitivity failures (144 terms).  Run `lake exe lxsweep terms` for e
 * `Fix/Transfinite.lean`, `sysT`, `repaired_order_wf`: θ̃_d for all ordinals d via the Veblen
   function; the repaired order is a well-order for ARBITRARY supports, values < ε_{Λ+1}.
 
+* `Fix/Values.lean`, `sysG`: values < Γ(Λ) with all monomials φ_b(Λ·x)·n, arbitrary supports.
+  In particular ω·a_Λ is strictly monotone (`W_lt_iff`).
+* `Fix/General.lean`: the general versions, superseding `Step.lean` / `Section5.lean`:
+  `lemma62` (**Lemma 6.2**, in the linear order `(sysG lam hl).CF`), `hG_canon` and
+  `spliceG_canon` (**§5 functions stay canonical**), `repaired_order_wf_general`.
+  Hypotheses: Λ is a limit with φ_k(Λ) = Λ for k < Λ (satisfiable: `exists_lam`), gaps < Λ,
+  and 1 < a < Λ in h_b(g;a).  These cover the infinite gaps of §5 (cf. Finding 6).
+
+So the comparison of finite functions is repaired completely at the level of the functions.
+
 NOT done:
-* values ≥ ε_{Λ+1} (monomials θ̃_b with b ≥ ω), which §5 needs by Finding 6; the abstract
-  theorem covers them once the axioms of `Sys` are checked;
-* `Step.lean` and `Section5.lean` for transfinite supports;
 * Lemma 3.37 for terms with finite functions (only the comparison of the functions is proved);
-* re-proving Props. 3.26/3.27 (the set-theoretic meaning of the order).
+* re-proving Props. 3.26/3.27 (the set-theoretic meaning of the order);
+* the rest of the well-foundedness proof (§§6-7) and of cut-elimination with the new order;
+* a line-by-line check that §5 uses no other operation on finite functions than the two above
+  (this is from reading Lemmas 5.1, 5.7, 5.8, 5.12, not formalised), and that a > 1 there.
 
 Two purely local fixes of the test in Def. 3.25 (`lxR`, `lxS` in `LxSweep.lean`) still have cycles.
 
