@@ -209,19 +209,29 @@ Proved (no `sorry`, standard axioms only):
 | `Sem/Lemma337Sem` | **Lemma 3.37 for F₀ from soundness**: `lemma337_of_sound` |
 | `Sem/Veblen` | AP terms denote additive principals, tail bound ⟦y⟧ < ⟦head y⟧·ω, components of valid sums and normal-form φ-terms lie below; soundness of `ltAP` and of the full order `lt` (`sound_lt`) |
 
-These lemmas are currently stated relative to two hypotheses:
-`Sound` (x < y ⇒ ⟦x⟧ < ⟦y⟧ for valid terms) and, for 5(c)/(d), `ConvK`
-(⟦x⟧ ∈ C_⟦a⟧(⟦δ⟧) ⇒ ¬ a ≤ K_δ(x)).  Each use is on strictly smaller pairs, so
-the final step is a strong induction on size.  Clause 7's second disjunct is
-semantically vacuous (it is never satisfied by valid terms).
+| `Sem/Converse` | injectivity of ψ_Ω, ψ_𝕀, ψ_S on normal-form arguments; generation inversion for ψ-values, φ-values (normal form) and sums (leading-term decomposition); **converse K-lemma** (`convK`) |
+| `Sem/Final` | the joint induction; **`sound`** and **`lemma337_F0`** |
 
-`sound_lt : Sound → ConvK → (lt x y ⇒ ⟦x⟧ < ⟦y⟧)` covers every clause of the order.
+**Status: Lemma 3.37 holds for F₀** (`Z2Consistency.Sem.lemma337_F0`, standard
+axioms only).
 
-Remaining for F₀:
-1. Converse K-lemma `ConvK`: generation inversion for +, φ, ψ (needs
-   injectivity of ψ, from soundness at smaller size).
-2. Re-index `Sound`/`ConvK` by size and close the joint strong induction
-   (every use of the hypotheses in the lemmas above is on strictly smaller pairs).
+How the induction is organised. Semantic validity of a single term
+(`SVt`: its ψ-node is a normal form, e.g. a ∈ C_a(ψ_Ω(a))) is proved from
+soundness on pairs of its *proper* subterms. Soundness of a pair x, y is
+proved from validity of x, y and soundness on pairs with smaller size-sum.
+So the outer induction is on the size cap M (`stage : VB M ∧ SL (M+1)`), and
+the inner one is on the size-sum S (`inner : SB M S ∧ TB M S`); the converse
+K-lemma is proved at each inner level (`convK`). The syntactic trichotomy
+induction was adapted to size-capped hypotheses (`tri_F0_le`).
+
+Semantic choices (none affects the syntactic order):
+* the † clause of C_a(β) applies to 0 and to cardinals > ℵ₁ (`StC`), which
+  makes † injective (needed for K(α^†) = K(α));
+* the ψ_𝕀 clause of C_a(β) carries the normal-form condition b ∈ C_b(ψ_𝕀 b),
+  like the ψ_Ω and ψ_S clauses already do (Def. 3.8.1(d) omits it). This makes
+  ψ_𝕀 injective on the arguments the hull can generate, which the converse
+  K-lemma needs;
+* the Mahlo-class condition of Def. 3.8 is dropped (F₀ has no finite functions).
 
 ## What remains
 

@@ -38,11 +38,20 @@ Read literally, it admits non-normal forms such as ψ_Ω(ψ_Ω(Ω)), which the
 order then misplaces relative to their intended values. `OT1Core.lean` uses a
 non-circular repair.
 
-**Lemma 3.37 on the core fragment F₀** (N = 1, no finite functions, no
-collapse) is being verified by interpreting terms as actual ordinals in
-Mathlib (`Z2Consistency/Sem/`). Note that this uses Lean's strong
-metatheory: it checks the notation system, and is not itself a consistency
-proof of Z₂.
+**Lemma 3.37 is formally verified for the core fragment F₀**
+(N = 1, empty finite functions, no Mostowski collapse), with the Finding 4
+repair: `Z2Consistency.Sem.lemma337_F0` (in `Z2Consistency/Sem/Final.lean`)
+states that the order on valid F₀ terms is a decidable strict linear order
+(irreflexive, asymmetric, transitive, total), and that the interpretation
+of terms as ordinals (Def. 3.8, built in Mathlib with Ω = ℵ₁ and 𝕀 the
+inaccessible `Cardinal.univ`) is an order embedding. No `sorry`; only Lean's
+standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
+
+Scope: F₀ is a small part of OT(𝕀_N), and the proof uses Lean's strong
+metatheory (including an inaccessible). It checks the notation system's
+order. It is **not** a consistency proof of Z₂, and it says nothing yet
+about the full OT(𝕀_N), its well-foundedness proof, or the cut-elimination
+part of the paper.
 
 **What is *not* verified yet:** all of Arai's actual mathematics. The embedding
 of Z₂-fragment proofs, cut elimination, the definition of OT(𝕀_N), its
