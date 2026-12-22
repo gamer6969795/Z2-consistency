@@ -64,8 +64,12 @@ of terms as ordinals (Def. 3.8, built in Mathlib with Ω = ℵ₁ and 𝕀 the
 inaccessible `Cardinal.univ`) is an order embedding. No `sorry`; only Lean's
 standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
-Scope: F₀ is a small part of OT(𝕀_N), and the proof uses Lean's strong
-metatheory (including an inaccessible). It checks the notation system's
+**Extended to F₀⁺** (`Z2Consistency.F1.Sem.lemma337_F0plus`, in `Z2Consistency/F1/Sem/Final.lean`):
+the same statement with the one-point finite functions of Def. 3.31.5 added. Nested collapses
+(Def. 3.31.6) and the Mostowski collapse are still missing.
+
+Scope: F₀ and F₀⁺ are small parts of OT(𝕀_N), and the proofs use Lean's strong
+metatheory (including an inaccessible). They check the notation system's
 order. It is **not** a consistency proof of Z₂, and it says nothing yet
 about the full OT(𝕀_N), its well-foundedness proof, or the cut-elimination
 part of the paper.

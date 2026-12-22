@@ -69,8 +69,56 @@ def run (n : Nat) (seed : UInt64) : IO Unit := do
     r := r3
     if F1.lt x y && F1.lt y z && !(F1.lt x z) then tr := tr + 1
   IO.println s!"seed {seed}: {pool.size} terms ({nf} with f ≠ ∅): membership diffs {memb}, order diffs {ord}, trichotomy fails {tot}, transitivity fails {tr}\n{ex}"
+/-- The two conditions F₀⁺ does not impose, checked at every ψ^f_S-subterm:
+    (11) of Def. 3.31.5, and the digit condition of Def. 3.4.1. -/
+partial def extra11 : Term → Bool
+  | .add as => as.all extra11
+  | .phi a b => extra11 a && extra11 b
+  | .psiOmega a => extra11 a
+  | .psiI _ a => extra11 a
+  | .psi s f a => extra11 s && extra11 a && (fldL f).all extra11 && (fldL f).all (hull0 (SCset a))
+  | .dag _ t => extra11 t
+  | _ => true
+partial def digits : Term → Bool
+  | .add as => as.all digits
+  | .phi a b => digits a && digits b
+  | .psiOmega a => digits a
+  | .psiI _ a => digits a
+  | .psi s f a => digits s && digits a && (fldL f).all digits && f.all (fun p => baseValueOK p.2)
+  | .dag _ t => digits t
+  | _ => true
+
+/-- Membership comparison on random candidates (both directions). -/
+def memb (n : Nat) (seed : UInt64) (tries : Nat) : IO Unit := do
+  let pool := grow n seed
+  let mut unexplained := 0; let mut e11 := 0; let mut eDig := 0; let mut both := 0
+  for t in pool do
+    let r := toRef t
+    if OT1.isOT r then both := both + 1
+    else if !(extra11 r) then e11 := e11 + 1
+    else if !(digits r) then eDig := eDig + 1
+    else unexplained := unexplained + 1
+  -- candidates ψ^f_S(a) with valid parts: accepted by the reference but not by F1?
+  let good := pool.filter fun t => OT1.isOT (toRef t)
+  let dags := good.filter fun (t : F1.T) => match t with | F1.T.dag _ => true | _ => false
+  let vals := good.filter fun t => F1.lt t F1.Isq
+  let mut r : Rng := ⟨seed + 5⟩
+  let mut ref := 0; let mut miss := 0
+  for i in [0:tries] do
+    let (r1, s) := pick r dags; let (r2, d) := pick r1 good; let (r3, x) := pick r2 vals; let (r4, a) := pick r3 good
+    r := r4
+    let c : F1.T := if i % 3 == 0 || x == F1.T.zero then .psi s .zero .zero a else .psi s d x a
+    if OT1.isOT (toRef c) then
+      ref := ref + 1
+      if !(F1.isOT c) then
+        miss := miss + 1
+        if miss ≤ 3 then IO.println s!"  F1 misses {pp (toRef c)}"
+  IO.println s!"seed {seed}: accepted by both {both}; only F1: {e11} by (11), {eDig} by Def 3.4.1, {unexplained} unexplained; ψ^f_S candidates accepted by reference {ref}, missed by F1 {miss}"
 end Z2Consistency.F1.Diff
 
 def main (args : List String) : IO Unit := do
   let n := (args.head? >>= String.toNat?).getD 200
+  if args.contains "memb" then
+    for s in [1, 2, 3, 4] do Z2Consistency.F1.Diff.memb n s.toUInt64 3000
+    return
   for s in [1, 2, 3] do Z2Consistency.F1.Diff.run n s.toUInt64

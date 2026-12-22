@@ -30,3 +30,5 @@ import Z2Consistency.Fix.Section5
 import Z2Consistency.Fix.Transfinite
 import Z2Consistency.Fix.Values
 import Z2Consistency.Fix.General
+import Z2Consistency.F1.Core
+import Z2Consistency.F1.Sem.Final

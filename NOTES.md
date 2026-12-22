@@ -91,6 +91,31 @@ is unaffected (it only uses `isOT a` from these clauses), and `corediff` still
 agrees on the order for all pairs.  The membership differences it now reports
 are exactly the terms the repair rejects.
 
+## Lemma 3.37 for F₀⁺: one-point finite functions (`Z2Consistency/F1/`)
+
+F₀⁺ = F₀ plus the terms ψ^f_S(a) of Def. 3.31.5, S ∈ SSt, f = ∅ or f = {d ↦ ξ}, d < 𝕀,
+0 < ξ < 𝕀².  Not included: nested collapses ψ^g_π with π ∈ Ψ (3.31.6), Mostowski collapse.
+
+**Proved** (`F1/Sem/Final.lean`, standard axioms only): `lemma337_F0plus` — the order on valid
+F₀⁺ terms is a decidable strict linear order and ⟦·⟧ is an order embedding into the ordinals;
+`F0plus_wf` — it is well-founded (via the ordinal values, so in Lean's strong metatheory; this
+is not Arai's well-foundedness proof).
+
+* Hull index.  Hulls are indexed by B·a + ι(f), B = 𝕀³, ι({d ↦ ξ}) = 𝕀²(d+1) + ξ, i.e. by
+  (a, f) lexicographically, so that ψ^f_S(a) and ψ^g_S(a) are comparable (Prop. 3.27.5–6).
+  This replaces Arai's Mahlo classes, which are not needed as long as collapses are not nested.
+  So ⟦·⟧ is NOT Arai's intended interpretation; it is one that validates his order.
+* Proof.  For valid x, y one proves `Good x y`: (lt x y ⟺ ⟦x⟧ < ⟦y⟧) and (⟦x⟧ = ⟦y⟧ ⇒ x = y), by
+  induction on size.  Totality comes from the ordinals, so no syntactic totality proof is used.
+* Condition (11) and the digit condition of Def. 3.4.1 are not imposed, which only enlarges the
+  set.  `lake exe f1diff 150 memb`: all 420 extra terms in 4 pools fail (11); none of 3775 ψ^f_S
+  candidates accepted by `OT1.isOT` is missed.  Order differences to `OT1.lt`: 0 (3 pools of 200).
+* ψ_Ω, ψ_𝕀 use the repaired membership test of Finding 4.
+
+Next: nested collapses (3.31.6).  There ⟦π⟧ must again be regular-like / Mahlo-like for the
+semantic method, which is not provable in ZFC-strength theories, so either a hypothesis, a
+different kind of model, or a syntactic argument is needed.
+
 ## Finding 5: `<_lx` (Def. 3.25) is cyclic; Lemma 6.3 is false and Lemma 3.37 fails as written
 
 `LxCycle.lean` (self-contained, checked by `decide`).  With Λ = 𝕀 and
@@ -156,7 +181,8 @@ finds 153 transitivity failures (144 terms).  Run `lake exe lxsweep terms` for e
 So the comparison of finite functions is repaired completely at the level of the functions.
 
 NOT done:
-* Lemma 3.37 for terms with finite functions (only the comparison of the functions is proved);
+* Lemma 3.37 for terms with nested collapses / finite functions with more than one point
+  (one-point functions: done, see F₀⁺);
 * re-proving Props. 3.26/3.27 (the set-theoretic meaning of the order);
 * the rest of the well-foundedness proof (§§6-7) and of cut-elimination with the new order;
 * a line-by-line check that §5 uses no other operation on finite functions than the two above
