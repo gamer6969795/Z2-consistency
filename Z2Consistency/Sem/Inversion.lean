@@ -235,9 +235,9 @@ theorem psi_own_hull (HS : Sound) {q a : T} (hy : isOT (T.psi q a) = true) :
   have hv := hy
   rcases hp with rfl | rfl | ⟨s, rfl, hs, hss⟩
   · unfold isOT at hv; simp only [Bool.and_eq_true] at hv
-    exact ⟨hull_om _ _, klt_hull HS _ _ _ ha hy ha hv.2⟩
+    exact ⟨hull_om _ _, Hull_mono le_rfl zero_le (klt_hull HS _ _ _ ha isOT_zero ha hv.2)⟩
   · unfold isOT at hv; simp only [Bool.and_eq_true] at hv
-    exact ⟨hull_ii _ _, klt_hull HS _ _ _ ha hy ha hv.2⟩
+    exact ⟨hull_ii _ _, (ki_hull HS ha a ha).1 hv.2⟩
   · unfold isOT at hv; simp only [Bool.and_eq_true] at hv
     obtain ⟨⟨⟨⟨⟨-, -⟩, -⟩, hK1⟩, hK2⟩, -⟩ := hv
     have h3 := klt_hull HS _ _ _ hs hs ha hK1

@@ -31,6 +31,19 @@ which asserts that the order is a computable linear order, is stated in the
 paper without proof. Details, the reconstruction choices, and how to
 reproduce the result are in `NOTES.md`.
 
+**Second finding (Finding 4 in `NOTES.md`):** the membership test for
+ψ_Ω(a) and ψ_𝕀(a) (Def. 3.31.3–4) compares subterms with the term being
+admitted, using order clauses that presuppose it is already a normal form.
+Read literally, it admits non-normal forms such as ψ_Ω(ψ_Ω(Ω)), which the
+order then misplaces relative to their intended values. `OT1Core.lean` uses a
+non-circular repair.
+
+**Lemma 3.37 on the core fragment F₀** (N = 1, no finite functions, no
+collapse) is being verified by interpreting terms as actual ordinals in
+Mathlib (`Z2Consistency/Sem/`). Note that this uses Lean's strong
+metatheory: it checks the notation system, and is not itself a consistency
+proof of Z₂.
+
 **What is *not* verified yet:** all of Arai's actual mathematics. The embedding
 of Z₂-fragment proofs, cut elimination, the definition of OT(𝕀_N), its
 order, and its well-foundedness enter `Skeleton.lean` as hypotheses (fields

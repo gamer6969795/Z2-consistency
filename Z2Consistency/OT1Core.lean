@@ -209,12 +209,40 @@ def head : T → T
   | add x _ => x
   | t => t
 
+/-! ## Safe K-tests for ψ_Ω / ψ_𝕀 (Finding 4, see NOTES.md)
+
+Def. 3.31.3–4 admit ψ_Ω(a), ψ_𝕀(a) when K_α(a) < a with X = {β : β < α}, α the
+term being admitted.  Deciding "β < α" by Def. 3.35 uses clauses 5(c)/(d), which
+are only justified when α is already a normal form; read literally this admits
+e.g. ψ_Ω(ψ_Ω(Ω)), which is not one.  We decide the filter without presupposing α:
+for ψ_Ω the filter is never needed (Buchholz' unfiltered K, i.e. δ = 0); for ψ_𝕀
+it is decided by `belowI`. -/
+
+mutual
+/-- K_{ψ_𝕀(a)}(x) < a, with the filter "β < ψ_𝕀(a)" decided safely. -/
+def KI (a : T) : T → Bool
+  | zero | Om | I => true
+  | add u v => KI a u && KI a v
+  | phi u v => KI a u && KI a v
+  | psi Om _ => true
+  | psi I c => lt c a && KI a c
+  | psi (dag t) c => belowI a (dag t) || (lt c a && KI a (dag t) && KI a c)
+  | psi _ _ => false
+  | dag t => t == zero || belowI a (dag t) || KI a t
+/-- β (0 or an St-term) lies below ψ_𝕀(a). -/
+def belowI (a : T) : T → Bool
+  | zero => true
+  | psi I c => lt c a && KI a c
+  | dag t => belowI a t
+  | _ => false
+end
+
 def isOT : T → Bool
   | zero | Om | I => true
   | add x y => isOT x && isOT y && isAP x && !(decide (y = zero)) && le (head y) x
   | phi β γ => isOT β && isOT γ && phiNF β γ && lt (phi β γ) epsI
-  | psi Om a => isOT a && Klt (psi Om a) a a
-  | psi I a => isOT a && Klt (psi I a) a a
+  | psi Om a => isOT a && Klt zero a a          -- 3.31.3, repaired (Finding 4)
+  | psi I a => isOT a && KI a a                  -- 3.31.4, repaired (Finding 4)
   | psi (dag s) a =>                                           -- 3.31.5, f = ∅
       isOT (dag s) && isOT a && isSSt (dag s)
       && Klt (dag s) (dag s) a && Klt (dag s) a a              -- K_S({S, a}) < a

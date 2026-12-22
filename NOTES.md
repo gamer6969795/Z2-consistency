@@ -63,6 +63,34 @@ then run `lake build ot1test && lake exe ot1test 300 1`.
 This is evidence, not a proof. It suggests an omission in Def. 3.34 that
 Lemma 3.37 needs, with a small fix. It should be checked with the author.
 
+## Finding 4: the membership test for ψ_Ω(a), ψ_𝕀(a) is circular and admits non-normal forms
+
+Def. 3.31.3–4 admit α = ψ_Ω(a) (resp. ψ_𝕀(a)) when K_α(a) < a, where
+K_α = K_X with X = {β ∈ OT : β < α}.  α is the term being admitted, so "β < α"
+has to be decided before α is known to be in OT, and the clauses that decide it
+(Def. 3.35 / Prop. 3.27, case 5(c)/(d)) are only justified when α is already a
+normal form.  Read literally (and implemented that way in `OT1.lean` and
+originally in `OT1Core.lean`), this admits terms such as
+
+    ψ_Ω(ψ_Ω(Ω)),  ψ_Ω(ψ_Ω(𝕀)),  ψ_𝕀(ψ_𝕀(𝕀)),  ψ_Ω(ψ_{0†}(ψ_Ω(𝕀))), …
+
+For B = ψ_Ω(Ω), 5(c) gives B < ψ_Ω(B), so B is filtered out of K_α(B) and
+ψ_Ω(B) is admitted.  Semantically, C_B(B) ∩ Ω ⊆ B, so ψ_Ω(B) ≤ B: the term
+is not a normal form and the order misplaces it.  In random pools of 300 F₀
+terms, 5–18% of the accepted terms are of this kind (seeds 1–5).
+
+Repair (used in `OT1Core.isOT`): decide the filter without presupposing α.
+* ψ_Ω(a): K-set without filter (`Klt zero a a`; Buchholz' condition).  On
+  genuine normal forms this is equivalent: a ψ_Ω-subterm ψ_Ω(c) of a lies
+  below ψ_Ω(a) only if c < a, and everything else is above Ω.
+* ψ_𝕀(a): `KI a a`, where "β < ψ_𝕀(a)" is decided by `belowI`: ψ_Ω-terms are
+  below; ψ_𝕀(c) is below iff c < a and K(c) < a (clause 5(b), sound for any α);
+  a †-term or ψ_S(c) is below iff its St-base is.
+Neither change touches the order itself.  The syntactic Lemma 3.37 development
+is unaffected (it only uses `isOT a` from these clauses), and `corediff` still
+agrees on the order for all pairs.  The membership differences it now reports
+are exactly the terms the repair rejects.
+
 ## Reconstruction choices (`-- RECON:` in `OT1.lean`)
 
 1. **ψ_Ω and ψ_𝕀 in case 5.** Def. 3.35.5 is applied with ψ_Ω(b) = ψ^∅_Ω(b),
@@ -176,7 +204,7 @@ Proved (no `sorry`, standard axioms only):
 | `Sem/Bound` | \|C_a(β)\| ≤ max(\|β\|, ℵ₀) |
 | `Sem/Closure` | hulls bounded below regular cardinals, continuity, closure points; ψ_Ω(a) < Ω, ψ_𝕀(a) < 𝕀 (limit of †), Lemma 3.19 (ψ_S(a) < S) |
 | `Sem/Eval` | ⟦x⟧ for F₀ terms; St-terms denote cardinals < 𝕀; ψ-values strongly critical |
-| `Sem/KLemma` | forward K-lemma K_δ(x) < a ⇒ ⟦x⟧ ∈ C_⟦a⟧(⟦δ⟧); soundness of 5(a), 5(b) |
+| `Sem/KLemma` | forward K-lemma K_δ(x) < a ⇒ ⟦x⟧ ∈ C_⟦a⟧(⟦δ⟧); the same for the repaired ψ_𝕀 test (`ki_hull`); soundness of 5(a), 5(b) |
 | `Sem/Inversion` | †-inversion; Prop. 3.20 (T < ψ_{T†}(b)); soundness of cases 2, 3, 4, 5(a–d), 7 and the whole `ltSC` dispatcher |
 | `Sem/Lemma337Sem` | **Lemma 3.37 for F₀ from soundness**: `lemma337_of_sound` |
 | `Sem/Veblen` | AP terms denote additive principals, tail bound ⟦y⟧ < ⟦head y⟧·ω, components of valid sums and normal-form φ-terms lie below; soundness of `ltAP` and of the full order `lt` (`sound_lt`) |

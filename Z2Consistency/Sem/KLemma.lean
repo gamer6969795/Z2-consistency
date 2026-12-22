@@ -74,10 +74,11 @@ theorem klt_hull (HS : Sound) :
     have hba' := HS _ _ hb ha hba
     have hbH := ihb δ a hb hδ ha hbK
     rcases hp with rfl | rfl | ⟨s, rfl, hs, hss⟩
-    · -- ψ_Ω(b): validity gives K_{ψΩ b}(b) < b
-      have hv : Klt (T.psi T.Om b) b b = true := by
+    · -- ψ_Ω(b): validity gives K(b) < b (unfiltered), so b ∈ C_b(0) ⊆ C_b(ψ_Ω b)
+      have hv : Klt T.zero b b = true := by
         unfold isOT at hx; simp only [Bool.and_eq_true] at hx; exact hx.2
-      exact hull_psiO hba' hbH (ihb _ _ hb hx hb hv)
+      have h0 := ihb _ _ hb (by unfold isOT; rfl) hb hv
+      exact hull_psiO hba' hbH (Hull_mono le_rfl zero_le h0)
     · exact hull_psiI hba' hbH
     · have hv := hx
       unfold isOT at hv; simp only [Bool.and_eq_true] at hv
@@ -89,6 +90,76 @@ theorem klt_hull (HS : Sound) :
       exact hull_psiS hba' hlt hpH hbH h3 h4
 
 #print axioms klt_hull
+
+theorem isOT_zero : isOT T.zero = true := by unfold isOT; rfl
+
+/-- The safe ψ_𝕀 test is sound:  KI a x ⇒ ⟦x⟧ ∈ C_⟦a⟧(ψ_𝕀⟦a⟧),  and
+    belowI a x ⇒ ⟦x⟧ < ψ_𝕀⟦a⟧. -/
+theorem ki_hull (HS : Sound) {a : T} (ha : isOT a = true) : ∀ x : T, isOT x = true →
+    (KI a x = true → Hull (ev a) (psiI (ev a)) (ev x)) ∧
+    (belowI a x = true → ev x < psiI (ev a)) := by
+  have hLSt := (psiI_spec (ev a)).2.1
+  intro x
+  induction x with
+  | zero =>
+    intro _; exact ⟨fun _ => hull_zero _ _, fun _ => hLSt.1⟩
+  | Om => intro _; exact ⟨fun _ => hull_om _ _, fun h => by simp [belowI] at h⟩
+  | I => intro _; exact ⟨fun _ => hull_ii _ _, fun h => by simp [belowI] at h⟩
+  | add u v ihu ihv =>
+    intro hx
+    obtain ⟨hu, hv, -⟩ := isOT_add hx
+    refine ⟨fun h => ?_, fun h => by simp [belowI] at h⟩
+    simp only [KI, Bool.and_eq_true] at h
+    exact hull_add ((ihu hu).1 h.1) ((ihv hv).1 h.2)
+  | phi u v ihu ihv =>
+    intro hx
+    obtain ⟨hu, hv⟩ := isOT_phi hx
+    refine ⟨fun h => ?_, fun h => by simp [belowI] at h⟩
+    simp only [KI, Bool.and_eq_true] at h
+    exact hull_phi ((ihu hu).1 h.1) ((ihv hv).1 h.2)
+  | dag t iht =>
+    intro hx
+    obtain ⟨ht, hst⟩ := isOT_dag hx
+    obtain ⟨hc, hlt⟩ := ev_stOrZero t hst
+    have below : belowI a (T.dag t) = true → ev (T.dag t) < psiI (ev a) := by
+      intro h
+      simp only [belowI] at h
+      exact hLSt.2 _ ((iht ht).2 h)
+    refine ⟨fun h => ?_, below⟩
+    simp only [KI, Bool.or_eq_true, beq_iff_eq] at h
+    rcases h with (rfl | h) | h
+    · exact hull_dag (hull_zero _ _) zero_lt_II StC_zero
+    · exact hull_base (below h)
+    · exact hull_dag ((iht ht).1 h) hlt hc
+  | psi p c ihp ihc =>
+    intro hx
+    obtain ⟨hcO, hp⟩ := isOT_psi hx
+    rcases hp with rfl | rfl | ⟨s, rfl, hs, hss⟩
+    · refine ⟨fun _ => hull_base ?_, fun h => by simp [belowI] at h⟩
+      exact (psiOm_spec _).1.trans (Om_lt_psiI _)
+    · have hK : KI a (T.psi T.I c) = true → Hull (ev a) (psiI (ev a)) (ev (T.psi T.I c)) := by
+        intro h
+        simp only [KI, Bool.and_eq_true] at h
+        exact hull_psiI (HS _ _ hcO ha h.1) ((ihc hcO).1 h.2)
+      refine ⟨hK, fun h => ?_⟩
+      have h' : KI a (T.psi T.I c) = true := by simpa [KI, belowI] using h
+      exact (psiI_spec _).2.2 _ (hK h') (psiI_spec _).1
+    · refine ⟨fun h => ?_, fun h => by simp [belowI] at h⟩
+      simp only [KI, Bool.or_eq_true, Bool.and_eq_true] at h
+      have hv := hx
+      unfold isOT at hv; simp only [Bool.and_eq_true] at hv
+      obtain ⟨⟨⟨⟨⟨-, -⟩, -⟩, hK1⟩, hK2⟩, -⟩ := hv
+      obtain ⟨hc, hlt⟩ := ev_stOrZero s hss
+      have h3 := klt_hull HS _ _ _ hs hs hcO hK1
+      have h4 := klt_hull HS _ _ _ hcO hs hcO hK2
+      rcases h with h | ⟨⟨h1, h2⟩, h5⟩
+      · have e1 := (ihp hs).2 h
+        obtain ⟨r1, -, -, -⟩ := psiS_spec (ev c) (ev s) h3 h4
+        exact hull_base (r1.trans e1)
+      · exact hull_psiS (HS _ _ hcO ha h1) hlt ((ihp hs).1 (by simpa [KI] using h2))
+          ((ihc hcO).1 h5) h3 h4
+
+#print axioms ki_hull
 
 /-! ### Valid ψ-terms: below the subscript, and hull points -/
 
