@@ -179,6 +179,7 @@ Proved (no `sorry`, standard axioms only):
 | `Sem/KLemma` | forward K-lemma K_δ(x) < a ⇒ ⟦x⟧ ∈ C_⟦a⟧(⟦δ⟧); soundness of 5(a), 5(b) |
 | `Sem/Inversion` | †-inversion; Prop. 3.20 (T < ψ_{T†}(b)); soundness of cases 2, 3, 4, 5(a–d), 7 and the whole `ltSC` dispatcher |
 | `Sem/Lemma337Sem` | **Lemma 3.37 for F₀ from soundness**: `lemma337_of_sound` |
+| `Sem/Veblen` | AP terms denote additive principals, tail bound ⟦y⟧ < ⟦head y⟧·ω, components of valid sums and normal-form φ-terms lie below; soundness of `ltAP` and of the full order `lt` (`sound_lt`) |
 
 These lemmas are currently stated relative to two hypotheses:
 `Sound` (x < y ⇒ ⟦x⟧ < ⟦y⟧ for valid terms) and, for 5(c)/(d), `ConvK`
@@ -186,12 +187,13 @@ These lemmas are currently stated relative to two hypotheses:
 the final step is a strong induction on size.  Clause 7's second disjunct is
 semantically vacuous (it is never satisfied by valid terms).
 
+`sound_lt : Sound → ConvK → (lt x y ⇒ ⟦x⟧ < ⟦y⟧)` covers every clause of the order.
+
 Remaining for F₀:
-1. Veblen / sum layer (`ltAP`, `lt`): ⟦φβγ⟧ = φ(⟦β⟧,⟦γ⟧) comparisons for
-   normal forms, Cantor-normal-form sums.
-2. Converse K-lemma `ConvK`: generation inversion for +, φ, ψ (needs
+1. Converse K-lemma `ConvK`: generation inversion for +, φ, ψ (needs
    injectivity of ψ, from soundness at smaller size).
-3. Re-index `Sound`/`ConvK` by size and close the joint strong induction.
+2. Re-index `Sound`/`ConvK` by size and close the joint strong induction
+   (every use of the hypotheses in the lemmas above is on strictly smaller pairs).
 
 ## What remains
 

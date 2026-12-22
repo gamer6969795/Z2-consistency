@@ -221,4 +221,168 @@ theorem phi_comp (HS : Sound) : ∀ t : T, ∀ b g, t = T.phi b g → isOT t = t
 
 #print axioms phi_comp
 
+/-- Valid SC terms denote values closed under φ. -/
+theorem sc_veblen_closed (HS : Sound) {x : T} (hx : isOT x = true) (hsc : isSC x = true)
+    {u v : O} (hu : u < ev x) (hv : v < ev x) : veblen u v < ev x := by
+  cases x with
+  | zero | add _ _ | phi _ _ => simp [isSC] at hsc
+  | Om => exact veblen_lt_ord aleph0_lt_aleph1 hu hv
+  | I => exact veblen_lt_ord II_inacc.aleph0_lt hu hv
+  | dag t => exact veblen_lt_ord (aleph0_lt_dgC _) hu hv
+  | psi p b =>
+    have hf := psi_facts HS hx
+    rcases (isOT_psi hx).2 with rfl | rfl | ⟨s, rfl, -, -⟩
+    · exact (closed_of_hullpt aleph0_lt_aleph1 hf.1.le hf.2 hu hv).2
+    · exact (closed_of_hullpt II_inacc.aleph0_lt hf.1.le hf.2 hu hv).2
+    · exact (closed_of_hullpt (aleph0_lt_dgC _) hf.1.le hf.2 hu hv).2
+
+theorem isSC_of {x : T} (h0 : x ≠ T.zero) (ha : ∀ u v, x ≠ T.add u v)
+    (hp : ∀ u v, x ≠ T.phi u v) : isSC x = true := by
+  cases x with
+  | zero => exact absurd rfl h0
+  | add u v => exact absurd rfl (ha u v)
+  | phi u v => exact absurd rfl (hp u v)
+  | _ => rfl
+
+/-- Soundness of `ltAP` (comparison of additive principal terms). -/
+theorem sound_ltAP (HS : Sound) (HC : ConvK) {x y : T} (hx : isOT x = true)
+    (hy : isOT y = true) (hx0 : x ≠ T.zero) (hy0 : y ≠ T.zero)
+    (hxa : ∀ u v, x ≠ T.add u v) (hya : ∀ u v, y ≠ T.add u v)
+    (h : ltAP x y = true) : ev x < ev y := by
+  have tri := tri_of_sound HS
+  rw [ltAP.eq_def] at h
+  split at h
+  · rename_i b1 g1 b2 g2
+    obtain ⟨hb1, hg1⟩ := isOT_phi hx
+    obtain ⟨hb2, hg2⟩ := isOT_phi hy
+    show veblen (ev b1) (ev g1) < veblen (ev b2) (ev g2)
+    rw [veblen_lt_veblen_iff]
+    by_cases c1 : lt b1 b2 = true
+    · simp only [c1, if_true] at h
+      exact Or.inr (Or.inl ⟨HS _ _ hb1 hb2 c1, HS _ _ hg1 hy h⟩)
+    simp only [c1, if_false, Bool.false_eq_true] at h
+    by_cases c2 : b1 = b2
+    · subst c2; simp only [if_true] at h
+      exact Or.inl ⟨rfl, HS _ _ hg1 hg2 h⟩
+    simp only [c2, if_false, Bool.or_eq_true, decide_eq_true_eq] at h
+    have c3 : lt b2 b1 = true := by
+      rcases (tri b1 b2 hb1 hb2).1 with h' | h' | h'
+      · exact absurd h' c1
+      · exact absurd h' c2
+      · exact h'
+    rcases h with h | h
+    · have hnf : phiNF b2 g2 = true := by
+        unfold isOT at hy; simp only [Bool.and_eq_true] at hy; exact hy.1.2
+      have := (phiNF_parts hnf).2.2 b1 g1 h.symm
+      rw [this] at c3; exact absurd c3 (by simp)
+    · exact Or.inr (Or.inr ⟨HS _ _ hb2 hb1 c3, HS _ _ hx hg2 h⟩)
+  · rename_i b1 g1 y' hy'
+    obtain ⟨hb1, hg1⟩ := isOT_phi hx
+    simp only [Bool.and_eq_true] at h
+    have hsc : isSC y = true := isSC_of hy0 hya (fun u v e => by subst e; simp_all)
+    exact sc_veblen_closed HS hy hsc (HS _ _ hb1 hy h.1) (HS _ _ hg1 hy h.2)
+  · rename_i x' b2 g2 hx'
+    obtain ⟨hb2, hg2⟩ := isOT_phi hy
+    obtain ⟨c1, c2⟩ := phi_comp HS _ b2 g2 rfl hy
+    simp only [Bool.or_eq_true, decide_eq_true_eq] at h
+    rcases h with (h | h) | (h | h)
+    · subst h; exact c1
+    · exact (HS _ _ hx hb2 h).trans c1
+    · subst h; exact c2
+    · exact (HS _ _ hx hg2 h).trans c2
+  · rename_i x' y' hx' hy'
+    exact sound_ltSC HS HC hx hy (isSC_of hx0 hxa (fun u v e => by subst e; simp_all))
+      (isSC_of hy0 hya (fun u v e => by subst e; simp_all)) h
+
+#print axioms sound_ltAP
+
+theorem principal_mul_omega0_le {p q : O} (hp : IsPrincipal (· + ·) p) (hq : IsPrincipal (· + ·) q)
+    (hp0 : 0 < p) (hpq : p < q) : p * ω ≤ q := by
+  rcases isPrincipal_add_iff_zero_or_omega0_opow.1 hp with h | ⟨a, rfl⟩
+  · exact absurd h hp0.ne'
+  rcases isPrincipal_add_iff_zero_or_omega0_opow.1 hq with h | ⟨b, rfl⟩
+  · exact absurd h (hp0.trans hpq).ne'
+  show ω ^ a * ω ≤ ω ^ b
+  have hab : a < b := (opow_lt_opow_iff_right one_lt_omega0).1 hpq
+  have e : ω ^ a * ω = ω ^ (a + 1) := by rw [opow_add, opow_one]
+  rw [e]
+  exact opow_le_opow_right omega0_pos (Order.add_one_le_of_lt hab)
+
+theorem notAdd_of {x : T} : (∀ u v, x ≠ T.add u v) ∨ ∃ u v, x = T.add u v := by
+  cases x with
+  | add u v => exact Or.inr ⟨u, v, rfl⟩
+  | _ => exact Or.inl (fun u v e => by cases e)
+
+/-- **Soundness of the order** (relative to `Sound` on proper parts, used through the
+    clause lemmas, and the converse K-lemma). -/
+theorem sound_lt (HS : Sound) (HC : ConvK) {x y : T} (hx : isOT x = true)
+    (hy : isOT y = true) (h : lt x y = true) : ev x < ev y := by
+  -- sums are bounded by their head times ω
+  have sumb : ∀ {u v : T}, isOT (T.add u v) = true → ev (T.add u v) < ev u * ω := by
+    intro u v huv
+    have := tail_bound HS huv (by intro e; cases e)
+    simpa [head] using this
+  have apP : ∀ {u : T}, isOT u = true → u ≠ T.zero → (∀ a b, u ≠ T.add a b) →
+      IsPrincipal (· + ·) (ev u) := by
+    intro u hu h0 ha
+    refine ap_principal HS hu ?_
+    cases u with
+    | zero => exact absurd rfl h0
+    | add a b => exact absurd rfl (ha a b)
+    | _ => rfl
+  rw [lt.eq_def] at h
+  split at h
+  · simp at h
+  · rename_i y' hy'
+    exact ev_pos HS hy (by intro e; subst e; simp_all)
+  · simp at h
+  · rename_i x1 x2 y1 y2
+    obtain ⟨hx1, hx2, hxa⟩ := isOT_add hx
+    obtain ⟨hy1, hy2, hya⟩ := isOT_add hy
+    show ev x1 + ev x2 < ev y1 + ev y2
+    by_cases e : x1 = y1
+    · subst e; simp only [if_true] at h
+      exact (add_lt_add_iff_left _).2 (HS _ _ hx2 hy2 h)
+    · simp only [e, if_false] at h
+      have hx10 : x1 ≠ T.zero := by intro e; subst e; simp [isAP] at hxa
+      have hy10 : y1 ≠ T.zero := by intro e; subst e; simp [isAP] at hya
+      have hxa' : ∀ a b, x1 ≠ T.add a b := by intro a b e; subst e; simp [isAP] at hxa
+      have hya' : ∀ a b, y1 ≠ T.add a b := by intro a b e; subst e; simp [isAP] at hya
+      have h1 := sound_ltAP HS HC hx1 hy1 hx10 hy10 hxa' hya' h
+      have h2 := principal_mul_omega0_le (ap_principal HS hx1 hxa) (ap_principal HS hy1 hya)
+        (ev_pos HS hx1 hx10) h1
+      exact ((sumb hx).trans_le h2).trans_le le_self_add
+  · rename_i x1 x2 y' hy'
+    obtain ⟨hx1, hx2, hxa⟩ := isOT_add hx
+    by_cases e : x1 = y
+    · subst e; simp at h
+    · have hy0 : y ≠ T.zero := by intro e'; subst e'; simp_all
+      have hya : ∀ a b, y ≠ T.add a b := by intro a b e'; subst e'; simp_all
+      have hx10 : x1 ≠ T.zero := by intro e; subst e; simp [isAP] at hxa
+      have hxa' : ∀ a b, x1 ≠ T.add a b := by intro a b e; subst e; simp [isAP] at hxa
+      have h' : ltAP x1 y = true := by simpa [e] using h
+      have h1 := sound_ltAP HS HC hx1 hy hx10 hy0 hxa' hya h'
+      have h2 := principal_mul_omega0_le (ap_principal HS hx1 hxa) (apP hy hy0 hya)
+        (ev_pos HS hx1 hx10) h1
+      exact (sumb hx).trans_le h2
+  · rename_i y1 y2 n1 n2
+    obtain ⟨hy1, hy2, hya⟩ := isOT_add hy
+    have c := sum_comp HS hy
+    by_cases e : x = y1
+    · subst e; exact c.1
+    · have hx0 : x ≠ T.zero := by intro e'; subst e'; simp_all
+      have hxa : ∀ a b, x ≠ T.add a b := by intro a b e'; subst e'; simp_all
+      have hy10 : y1 ≠ T.zero := by intro e; subst e; simp [isAP] at hya
+      have hya' : ∀ a b, y1 ≠ T.add a b := by intro a b e; subst e; simp [isAP] at hya
+      have h' : ltAP x y1 = true := by simpa [e] using h
+      exact (sound_ltAP HS HC hx hy1 hx0 hy10 hxa hya' h').trans c.1
+  · rename_i x' y' h1 h2 h3 h4
+    have hx0 : x ≠ T.zero := by intro e'; subst e'; simp_all
+    have hy0 : y ≠ T.zero := by intro e'; subst e'; simp_all
+    have hxa : ∀ a b, x ≠ T.add a b := by intro a b e'; subst e'; simp_all
+    have hya : ∀ a b, y ≠ T.add a b := by intro a b e'; subst e'; simp_all
+    exact sound_ltAP HS HC hx hy hx0 hy0 hxa hya h
+
+#print axioms sound_lt
+
 end Z2Consistency.Sem
