@@ -16,3 +16,7 @@ root = "Z2Consistency.OT1Test"
 [[lean_exe]]
 name = "corediff"
 root = "Z2Consistency.CoreDiffTest"
+
+[[lean_exe]]
+name = "lxsweep"
+root = "Z2Consistency.LxSweep"

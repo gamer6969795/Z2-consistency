@@ -91,6 +91,47 @@ is unaffected (it only uses `isOT a` from these clauses), and `corediff` still
 agrees on the order for all pairs.  The membership differences it now reports
 are exactly the terms the repair rejects.
 
+## Finding 5: `<_lx` (Def. 3.25) is cyclic; Lemma 6.3 is false and Lemma 3.37 fails as written
+
+`LxCycle.lean` (self-contained, checked by `decide`).  With Λ = 𝕀 and
+
+    F = {0 ↦ Λ^(Λ²·2),  1 ↦ Λ²,  2 ↦ 1}
+    H = {0 ↦ Λ^(Λ²·2),  1 ↦ Λ² + 1}
+    G = {0 ↦ Λ^(Λ²·2) + Λ^(Λ²+1)}
+
+all three are irreducible (Def. 3.24), all three arise from {1 ↦ Λ³} by one step of
+Def. 3.31.6 (and that from {2 ↦ 4}), and  **G <_lx H <_lx F <_lx G**.
+
+Consequences for the text as written (N = 1 is enough):
+* Lemma 6.3 (f <_lx g ⇒ o(f) < o(g)) is false for every o into a partial order
+  (`lemma63_false`).  With Arai's o (Def. 6.1), H < F and G < H hold and F < G fails.
+* Lemma 3.37 is false: Def. 3.35.5(e) compares ψ^f_π(a) and ψ^g_π(a) by <_lx, so
+  ψ^G_π(a) < ψ^H_π(a) < ψ^F_π(a) < ψ^G_π(a).  The executable `OT1.isOT` accepts the three
+  terms and `OT1.lt` returns this cycle (`lake exe lxsweep`).  This part is computed by the
+  `partial` reconstruction, not kernel-checked; the cycle of functions is.
+* Cor. 7.39 (well-foundedness) runs an induction along <_lx, justified by Lemma 6.3; that
+  step does not go through as written.
+
+Why.  F < G is the wrong one.  By Lemma 3.21, Mh_1(Λ²) ∩ Mh_2(1) gives Mh_1(Λ² + Λ), and
+with Mh_0(F(0)) that gives Mh_0(F(0) + Λ^(Λ²+Λ)), which is more than G(0); so G ≺ F.
+Def. 3.25.1 tests tl(μ) ≤ θ̃_d(f(c+d)) for each c+d ∈ supp(f) separately and misses what
+the later values add to f(c+d).  (Hand argument from the paper's lemmas, not formalised.)
+The same happens with 2-point supports having a gap ({0,2} against {0,1}).
+
+Candidate repair (tested, NOT proved): compare by o(f) of Def. 6.1 — with the digits a_i kept
+in a_Λ, which Def. 6.1.1 drops, making o({1↦1}) = o({1↦2}) — and call f irreducible when
+dropping the last monomial of any value lowers o(f).  On the sample pool: no cycles, and all
+8347 sampled steps of Def. 3.31.6 decrease o.  Two local fixes of the test in Def. 3.25
+(`lxR`, `lxS`) still have cycles.  A real repair must also re-prove Prop. 3.26 / 3.27 for the
+new order.
+
+`lemma337_F0` is unaffected: F₀ has f = ∅ only.  Earlier random tests of `OT1.lt` missed
+this because the generated pools contain no such functions.
+
+Note on the semantic route beyond F₀: ψ^f with f ≠ ∅ needs shrewd cardinals (Lemma 3.18),
+whose existence Lean + Mathlib is not expected to prove.  So a semantic proof there would be
+conditional on a large-cardinal hypothesis, or a syntactic proof is needed.
+
 ## Reconstruction choices (`-- RECON:` in `OT1.lean`)
 
 1. **ψ_Ω and ψ_𝕀 in case 5.** Def. 3.35.5 is applied with ψ_Ω(b) = ψ^∅_Ω(b),

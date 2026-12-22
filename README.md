@@ -38,6 +38,14 @@ Read literally, it admits non-normal forms such as ψ_Ω(ψ_Ω(Ω)), which the
 order then misplaces relative to their intended values. `OT1Core.lean` uses a
 non-circular repair.
 
+**Third finding (Finding 5 in `NOTES.md`):** the order `<_lx` on finite functions
+(Def. 3.25) has a 3-cycle on irreducible functions reachable in the system
+(`Z2Consistency/LxCycle.lean`, kernel-checked). So Lemma 6.3, which the
+well-foundedness proof (Cor. 7.39) uses, is false as stated, and the order of
+Lemma 3.37 is not linear as written, already for N = 1. A repair is suggested by
+tests but not proved. This is a gap in the written proof; it does not show that the
+theorem |Z₂| = ψ_Ω(𝕀_ω) is false.
+
 **Lemma 3.37 is formally verified for the core fragment F₀**
 (N = 1, empty finite functions, no Mostowski collapse), with the Finding 4
 repair: `Z2Consistency.Sem.lemma337_F0` (in `Z2Consistency/Sem/Final.lean`)
