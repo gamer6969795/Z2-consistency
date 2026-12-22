@@ -6,7 +6,8 @@ arithmetic Z₂, built on Toshiyasu Arai's claimed ordinal analysis
 
 Arai's claim (Thm. 1.4): |Z₂| = ψ_Ω(𝕀_ω) = sup_N ψ_Ω(ε_{𝕀_N+1}).
 
-The project uses core Lean only (no Mathlib). Build it with `lake build`.
+The syntax, orders and tests use core Lean; the semantic proofs (`Sem/`, `F1/Sem/`, `F2/Sem/`, `Fix/`) use Mathlib.
+Build it with `lake exe cache get && lake build`.
 
 ## Status
 
@@ -16,8 +17,9 @@ The project uses core Lean only (no Mathlib). Build it with `lake build`.
 | `Z2Consistency/CNF.lean` | Cantor-normal-form layer: a computable comparison, proved to be a strict total order | Proved, no `sorry` |
 | `Z2Consistency/OTSyntax.lean` | Term syntax of OT(𝕀_N): constructors 0, Ω, 𝕀_N, +, φ, ψ_Ω, ψ_𝕀, ψ^f_κ, †i, 𝕀_N[·], ·[·/·]; immediate subterms k(α), m(α), fld, ℓα, ≺-chains | Definitions only |
 | `Z2Consistency/OT1.lean` | Executable OT(𝕀_1): ordinal arithmetic, θ̃ normal forms, finite functions (<ᶜ, irreducibility, <_lx), K-sets, membership (Def. 3.31), Mostowski collapse (Def. 3.33), ≺^R (Def. 3.34), the order (Def. 3.35 cases 1–8) | Executable, `partial`, tested; nothing proved |
-| `Z2Consistency/OT1Core.lean` | Toward Lemma 3.37 on fragment F₀ (collapse-free, f = ∅): **total** definitions of `<`, K-set tests and membership, with termination proved; `lt_irrefl` proved | Decidability + irreflexivity proved; trichotomy/transitivity open |
+| `Z2Consistency/OT1Core.lean` | Toward Lemma 3.37 on fragment F₀ (collapse-free, f = ∅): **total** definitions of `<`, K-set tests and membership, with termination proved; `lt_irrefl` proved | Proved (see `Sem/Final.lean`) |
 | `Z2Consistency/CoreDiffTest.lean` | Differential test of `OT1Core` against `OT1` (`lake exe corediff [n] [seed]`) | 0 disagreements |
+| `Z2Consistency/F2/` | Collapse-free OT(𝕀₁) with nested collapses and multi-point functions: total order and membership, Lemma 3.37 from `LC` | Proved under `LC`, no `sorry`; agreement with `OT1` tested |
 | `Z2Consistency/OT1Test.lean` | Random-pool tests of irreflexivity, trichotomy and transitivity, plus facts from the paper. Run `lake exe ot1test [poolSize] [seed]` | 0 violations with the Def. 3.34 repair |
 
 ## Main finding so far
@@ -49,8 +51,8 @@ theorem |Z₂| = ψ_Ω(𝕀_ω) is false.
 ordinal o(f) of Def. 6.1 (digits kept), with a stricter irreducibility, is proved to be a
 linear well-order, each step of Def. 3.31.6 is proved to go down in it (Lemma 6.2), and the
 functions built in §5 are proved to keep the stricter irreducibility: for arbitrary supports and
-values up to Γ(Λ) (`Fix/General.lean`). Not yet done: the full Lemma 3.37 with finite
-functions, Props. 3.26/3.27, and the rest of the paper with the new order.
+values up to Γ(Λ) (`Fix/General.lean`). Lemma 3.37 with this order is proved for
+collapse-free OT(𝕀₁) under `LC` (below). Not yet done: Props. 3.26/3.27, and the rest of the paper with the new order.
 
 **Fourth finding (Finding 6):** Def. 3.31.2 admits only terms below ε(𝕀_N), but §5 uses finite
 functions with larger values. This looks like an oversight in the definition.
@@ -65,17 +67,23 @@ inaccessible `Cardinal.univ`) is an order embedding. No `sorry`; only Lean's
 standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 **Extended to F₀⁺** (`Z2Consistency.F1.Sem.lemma337_F0plus`, in `Z2Consistency/F1/Sem/Final.lean`):
-the same statement with the one-point finite functions of Def. 3.31.5 added. Nested collapses
-(Def. 3.31.6) and the Mostowski collapse are still missing.
+the same statement with the one-point finite functions of Def. 3.31.5 added.
 
-Scope: F₀ and F₀⁺ are small parts of OT(𝕀_N), and the proofs use Lean's strong
-metatheory (including an inaccessible). They check the notation system's
+**Extended to collapse-free OT(𝕀₁), under a large-cardinal hypothesis** (`Z2Consistency.F2.Sem.lemma337_F2`,
+in `Z2Consistency/F2/Inj.lean`): nested collapses ψ^g_π (Def. 3.31.6) and finite functions with any
+finite support, compared by the repaired order o(f). The theorem has the form `LC → …`, where `LC` says that
+cardinals with diagonal stationary reflection (a consequence of weak compactness) are unbounded below 𝕀.
+`LC` is a visible hypothesis, not an axiom. That the definition agrees with the reference `OT1.lean` is tested
+(`lake exe f2diff`, 0 order differences), not proved. The Mostowski collapse and N > 1 are still missing.
+
+Scope: these are parts of OT(𝕀_1), and the proofs use Lean's strong
+metatheory (including an inaccessible), plus `LC` for the last one. They check the notation system's
 order. It is **not** a consistency proof of Z₂, and it says nothing yet
-about the full OT(𝕀_N), its well-foundedness proof, or the cut-elimination
+about the full OT(𝕀_N), Arai's well-foundedness proof, or the cut-elimination
 part of the paper.
 
 **What is *not* verified yet:** all of Arai's actual mathematics. The embedding
-of Z₂-fragment proofs, cut elimination, the definition of OT(𝕀_N), its
+of Z₂-fragment proofs, cut elimination, the full OT(𝕀_N), its
 order, and its well-foundedness enter `Skeleton.lean` as hypotheses (fields
 of `GentzenAnalysis` and `Z2Shape`). See `NOTES.md` for the roadmap.
 

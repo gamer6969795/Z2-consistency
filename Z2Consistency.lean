@@ -35,3 +35,4 @@ import Z2Consistency.F1.Sem.Final
 import Z2Consistency.F2.Core
 import Z2Consistency.F2.Fun
 import Z2Consistency.F2.Sem.Final
+import Z2Consistency.F2.Inj

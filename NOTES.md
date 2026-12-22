@@ -6,10 +6,13 @@
 |---|---|
 | Executable OT(𝕀_1) (core + one level of Mostowski collapse) | `Z2Consistency/OT1.lean` |
 | Randomised order tests | `Z2Consistency/OT1Test.lean`, run `lake exe ot1test [poolSize] [seed]` |
+| Total implementation vs `OT1` (nested collapses, multi-point functions) | `lake exe f2diff [poolSize]`: 0 order differences |
 | Core (no collapse): 6 pools × 1,500 terms | **0 violations** |
 | With collapse, Def. 3.34 as written: pool of 300, seed 1 | **15,941 violations** (all involve collapsed terms) |
 | With collapse, candidate repair of Def. 3.34: seeds 1–5 | **0 violations** (see table below) |
-| Lemma 3.37 (computable linear order) | **Not proved**: this is where the work stops |
+| Lemma 3.37, fragments F₀, F₀⁺ | **Proved** (`Sem/`, `F1/`) |
+| Lemma 3.37, collapse-free OT(𝕀_1) with nested collapses, repaired order | **Proved from the hypothesis `LC`** (`F2/`) |
+| Lemma 3.37 with Mostowski collapse, or N > 1 | Not proved |
 
 ## Finding 1: Lemma 3.37 is stated without proof
 
@@ -112,9 +115,62 @@ is not Arai's well-foundedness proof).
   candidates accepted by `OT1.isOT` is missed.  Order differences to `OT1.lt`: 0 (3 pools of 200).
 * ψ_Ω, ψ_𝕀 use the repaired membership test of Finding 4.
 
-Next: nested collapses (3.31.6).  There ⟦π⟧ must again be regular-like / Mahlo-like for the
-semantic method, which is not provable in ZFC-strength theories, so either a hypothesis, a
-different kind of model, or a syntactic argument is needed.
+## Lemma 3.37 for collapse-free OT(𝕀_1) (`Z2Consistency/F2/`)
+
+Terms ψ^f_π(a) with π ∈ {Ω, 𝕀} ∪ SSt ∪ Ψ (so nested collapses, Def. 3.31.6), f any finite
+function.  Not included: Mostowski collapse (3.31.8–9), N > 1.
+
+**Proved** (`F2/Inj.lean`, axioms `propext`, `Classical.choice`, `Quot.sound`):
+`lemma337_F2 : LC → …`: the order `ltF` on valid terms is a decidable strict linear order and
+embeds into the ordinals; `F2_wf`: it is well-founded (via the ordinals; not Arai's proof).
+Termination of the order is proved without any hypothesis.
+
+**The hypothesis `LC`** (`F2/Sem/Basic.lean`).  A regular uncountable c has *diagonal stationary
+reflection* (`DSR c`) if for every family (A_i)_{i<c} of stationary subsets of c, the regular
+uncountable κ < c with "A_i ∩ κ stationary in κ for all i < κ" form a stationary set.
+`LC`: such c are unbounded below 𝕀 = univ.
+* By the usual Π¹₁-reflection argument every weakly compact cardinal has DSR (not formalised), so
+  `LC` follows from "weakly compact cardinals are unbounded below 𝕀".
+* `LC` is an explicit hypothesis of the theorems, not an axiom.  Lean is not expected to prove it.
+* It replaces Arai's shrewd cardinals, for the order of this fragment only.  Nothing is claimed
+  about cut elimination, where shrewdness is used for more.
+
+**How it works.**
+* *Codes.*  A finite function enters the order only through ν = o(f).  `F2/Fun.lean` computes
+  o(f) (Def. 6.1 with digits kept) as a term in normal form by pure syntax, with no comparisons, so
+  `F2/Core.lean` can define the order on coded terms ψ^ν_π(a) by recursion on size, and
+  `ltF x y := lt (tr x) (tr y)`.  Irreducibility (repair of Finding 5) is "o(f) is in normal form".
+  `Klt_code`, `Kge_code`: K-tests on o(f) agree with K-tests on fld(f), as Def. 3.35.5 has them.
+  `code_inj` / `tr_inj`: coding is injective on valid terms.
+* *Interpretation.*  x^† = the next DSR cardinal.  M_p(ν) = regular κ such that M_p(μ) ∩ κ is
+  stationary in κ for all μ < ν with μ ∈ C_p(κ); this plays the role of Mh^p_0(f), ν = o(f).
+  ψ^ν_π(a) = least κ < π in M_{p₀}(ν), closed for the hull of index (a, ν), with
+  π, a, ν, p₀ ∈ C_a(κ).  As in F₀⁺ this is an interpretation that validates the order,
+  not literally Arai's.
+* *Analogues of the paper's lemmas* (`F2/Sem/Closure.lean`): `Mc_stat` (Lemma 3.18: for c with DSR,
+  every M_p(ν) is stationary in c); `NF_exists` (Lemma 3.19 and Cor. 3.23: ψ^ν_π(a) < π).
+* *Comparison*: same induction as F₀⁺ (`Good x y`), with `case5_iff` for Prop. 3.27.
+
+**Differences between `isF` and Def. 3.31** (each only enlarges the set, so the order result
+passes to the subset; that nothing of `OT1.isOT` is lost is TESTED, not proved):
+* 3.31.6: the step from f to g is only required to satisfy o(g) < o(f).  That Arai's step
+  conditions imply this is Lemma 6.2, proved for ordinal functions in `Fix/General.lean`; the
+  link between that o and `code` on terms is not formalised.
+* (13) is tested as K_π(fld g) < p₀ instead of K_α, which avoids deciding β < α before α is
+  admitted (same circularity as Finding 4); K_π(p₀) < p₀ is not needed.
+* (11) and the digit condition of Def. 3.4.1 are not imposed.
+* ψ_Ω, ψ_𝕀 use the repaired test of Finding 4.  This one REMOVES terms (the non-normal forms).
+
+**Test** (`lake exe f2diff 130`, seeds 1–3; 147 nested terms, 65 of depth ≥ 3, 33 with 2–3 point
+functions, finite and infinite gaps): 0 of 390 reference terms rejected, 0 differences between
+`code` and `OT1.oFn`, 0 order differences on all pairs, 0 trichotomy failures.  Of 12,000 random
+ψ-candidates, none was accepted by the reference only (terms containing a Finding 4 non-normal
+form excluded); 1,669 were accepted by F2 only, 1,661 of them because of the step condition and
+8 because of (11).
+
+No new error in the paper was found in this part.
+
+Next: the Mostowski collapse with the repaired Def. 3.34 (Finding 3).
 
 ## Finding 5: `<_lx` (Def. 3.25) is cyclic; Lemma 6.3 is false and Lemma 3.37 fails as written
 
@@ -181,8 +237,6 @@ finds 153 transitivity failures (144 terms).  Run `lake exe lxsweep terms` for e
 So the comparison of finite functions is repaired completely at the level of the functions.
 
 NOT done:
-* Lemma 3.37 for terms with nested collapses / finite functions with more than one point
-  (one-point functions: done, see F₀⁺);
 * re-proving Props. 3.26/3.27 (the set-theoretic meaning of the order);
 * the rest of the well-foundedness proof (§§6-7) and of cut-elimination with the new order;
 * a line-by-line check that §5 uses no other operation on finite functions than the two above
@@ -196,6 +250,7 @@ this because the generated pools contain no such functions.
 Note on the semantic route beyond F₀: ψ^f with f ≠ ∅ needs shrewd cardinals (Lemma 3.18),
 whose existence Lean + Mathlib is not expected to prove.  So a semantic proof there would be
 conditional on a large-cardinal hypothesis, or a syntactic proof is needed.
+(Done conditionally for collapse-free OT(𝕀_1): see `F2/` above.)
 
 ## Finding 6: the bound φβγ < ε(𝕀_N) in Def. 3.31.2 is too small for §5
 
@@ -354,11 +409,10 @@ Semantic choices (none affects the syntactic order):
 
 ## What remains
 
-1. **Lemma 3.37 for F₀**: trichotomy and transitivity (see above). Then
-   extend to non-empty finite functions (3.31.5 with f ≠ ∅, 3.31.6, which
-   need the θ̃ / <_lx machinery in a total form).
-2. The same with the collapse layer and the repaired Def. 3.34.
-3. Nested collapses (S ∈ SSt^M), then N > 1.
+1. Lemma 3.37 with the Mostowski collapse and the repaired Def. 3.34 (S ∈ SSt first, then SSt^M).
+2. N > 1.
+3. Formalise that Arai's step conditions in 3.31.6 imply o(g) < o(f) for `code` (from `lemma62`),
+   and that weakly compact cardinals have DSR.
 4. Instantiate `NotationSystem` in `Skeleton.lean` with OT(𝕀_1).
 
 Well-foundedness of OT(𝕀_N) is assumed in the paper's Thm. 1.1 ("We prove
