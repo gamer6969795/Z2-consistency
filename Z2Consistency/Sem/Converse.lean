@@ -380,4 +380,92 @@ theorem gen_add_inv {A D z : O} (h : Gen A (fun b _ => Hull b) D z) :
 
 #print axioms gen_add_inv
 
+/-! ### The converse K-lemma -/
+
+/-- Trichotomy for pairs of sizes ≤ M with size-sum < S. -/
+def TB (M S : Nat) : Prop := ∀ u v : T, sizeOf u ≤ M → sizeOf v ≤ M → sizeOf u + sizeOf v < S →
+  isOT u = true → isOT v = true → Tri u v
+
+theorem sum_tail_lt {M : Nat} (HV : VB M) (HL : SL M) {u v : T} (h : isOT (T.add u v) = true)
+    (hM : sizeOf (T.add u v) ≤ M) : ev v < ev u * ω := by
+  obtain ⟨hu, hv, hap⟩ := isOT_add h
+  have hv0 : v ≠ T.zero := by intro h'; subst h'; unfold isOT at h; simp at h
+  have hle : le (head v) u = true := by
+    unfold isOT at h; simp only [Bool.and_eq_true] at h; exact h.2
+  have hhv : isOT (head v) = true := by
+    rcases isOT_head hv with h' | h'
+    · exact h'.1
+    · exact absurd h' hv0
+  have hsh := size_head_le v
+  exact (tail_bound HV HL hv (by sz) hv0).trans_le
+    (mul_le_mul_left (le_ev_of_le HL hhv hu (by sz) (by sz) hle) _)
+
+theorem convK {M S : Nat} (HV : VB M) (HL : SL M) (HT : TL M) (HS : SB M S) (HTB : TB M S) :
+    CB M S := by
+  intro δ x a hδM hxM haM h1 h2 hδ hx ha
+  -- completeness for pairs (·, δ) below the bound
+  have compl : ∀ w, sizeOf w ≤ sizeOf x → isOT w = true → lt w δ = false → ev δ ≤ ev w := by
+    intro w hw hwO hlt
+    rcases (HTB w δ (by omega) hδM (by omega) hwO hδ).1 with h | rfl | h
+    · rw [hlt] at h; cases h
+    · exact le_rfl
+    · exact (HS _ _ hδM (by omega) (by omega) hδ hwO h).le
+  induction x with
+  | zero | Om | I => intro _; rw [Kge.eq_def]
+  | add u v ihu ihv =>
+    intro hH
+    obtain ⟨hu, hv, hap⟩ := isOT_add hx
+    have hu0 : u ≠ T.zero := by intro e; subst e; simp [isAP] at hap
+    rw [Hull_eq] at hH
+    obtain ⟨g1, g2⟩ := gen_add_inv hH (ev u) (ev v) (ap_principal HV hu (by sz) hap)
+      (ev_pos HV hu (by sz) hu0) (sum_tail_lt HV HL hx hxM) rfl
+    rw [← Hull_eq] at g1 g2
+    rw [Kge.eq_def]; simp only [Bool.or_eq_false_iff]
+    exact ⟨ihu (by sz) (by sz) (by sz) hu (fun w hw => compl w (by sz)) g1,
+      ihv (by sz) (by sz) (by sz) hv (fun w hw => compl w (by sz)) g2⟩
+  | phi u v ihu ihv =>
+    intro hH
+    obtain ⟨hu, hv⟩ := isOT_phi hx
+    obtain ⟨c1, c2⟩ := phi_comp HV HL HT _ u v rfl hx hxM
+    rw [Hull_eq] at hH
+    obtain ⟨g1, g2⟩ := gen_phi_inv c1 c2 hH rfl
+    rw [← Hull_eq] at g1 g2
+    rw [Kge.eq_def]; simp only [Bool.or_eq_false_iff]
+    exact ⟨ihu (by sz) (by sz) (by sz) hu (fun w hw => compl w (by sz)) g1,
+      ihv (by sz) (by sz) (by sz) hv (fun w hw => compl w (by sz)) g2⟩
+  | dag t iht =>
+    intro hH
+    obtain ⟨ht, hst⟩ := isOT_dag hx
+    obtain ⟨hc, hlt⟩ := ev_stOrZero t hst
+    rw [Kge.eq_def]
+    simp only [Bool.and_eq_false_iff, Bool.not_eq_eq_eq_not, Bool.not_false,
+      decide_eq_true_eq]
+    by_cases e0 : t = T.zero
+    · exact Or.inl (Or.inl e0)
+    cases hl : lt (T.dag t) δ
+    · have hle := compl _ le_rfl hx hl
+      rcases hull_dg_inv hH hc hlt with h | h
+      · exact absurd h (not_lt.2 hle)
+      · exact Or.inr (iht (by sz) (by sz) (by sz) ht (fun w hw => compl w (by sz)) h)
+    · exact Or.inl (Or.inr rfl)
+  | psi p b ihp ihb =>
+    intro hH
+    obtain ⟨hbO, -⟩ := isOT_psi hx
+    have hpO := isOT_psi_sub hx
+    rw [Kge.eq_def]
+    simp only [Bool.and_eq_false_iff, Bool.not_eq_eq_eq_not, Bool.not_false,
+      Bool.or_eq_false_iff, decide_eq_false_iff_not]
+    cases hl : lt (T.psi p b) δ
+    · have hle := compl _ le_rfl hx hl
+      obtain ⟨hba, hbH, hpH⟩ := psi_inv HV hx hxM hH (not_lt.2 hle)
+      refine Or.inr ⟨⟨⟨fun e => ?_, ?_⟩, ihp (by sz) (by sz) (by sz) hpO (fun w hw => compl w (by sz)) hpH⟩,
+        ihb (by sz) (by sz) (by sz) hbO (fun w hw => compl w (by sz)) hbH⟩
+      · subst e; exact _root_.lt_irrefl _ hba
+      · cases hab : lt a b
+        · rfl
+        · exact absurd (HS _ _ haM (by sz) (by sz) ha hbO hab) (not_lt.2 hba.le)
+    · exact Or.inl rfl
+
+#print axioms convK
+
 end Z2Consistency.Sem
