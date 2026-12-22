@@ -24,3 +24,7 @@ root = "Z2Consistency.LxSweep"
 [[lean_exe]]
 name = "f1diff"
 root = "Z2Consistency.F1.DiffTest"
+
+[[lean_exe]]
+name = "f2diff"
+root = "Z2Consistency.F2.DiffTest"

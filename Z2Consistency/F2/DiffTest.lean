@@ -1,0 +1,171 @@
+/-
+  F2/DiffTest.lean: compare F2 (total, collapse-free OT(𝕀_1)) with the executable
+  reference OT1 (repair25 = true).   lake exe f2diff [poolSize]
+-/
+import Z2Consistency.F2.Fun
+import Z2Consistency.OT1Gen
+
+namespace Z2Consistency.F2.Diff
+open Z2Consistency.OT Z2Consistency.OT1 Z2Consistency.OT1Test
+
+/-- OT1 term ↦ F2 term (none if a Mostowski collapse occurs). -/
+partial def ofRef : Term → Option FT
+  | .zero => some .zero | .Omega => some .Om | .IN => some .I
+  | .add as => do
+      let l ← as.mapM ofRef
+      match l.reverse with
+      | x :: r => some (r.foldl (fun acc y => .add y acc) x)
+      | [] => none
+  | .phi a b => return .phi (← ofRef a) (← ofRef b)
+  | .psiOmega a => return .psi .Om .nil (← ofRef a)
+  | .psiI κ a => if κ == .IN then return .psi .I .nil (← ofRef a) else none
+  | .psi p f a => do
+      let fs ← f.mapM fun (c, v) => return (← ofRef c, ← ofRef v)
+      return .psi (← ofRef p) (fs.foldr (fun (c, v) r => .pt c v r) .nil) (← ofRef a)
+  | .dag _ t => return .dag (← ofRef t)
+  | _ => none
+
+def num (n : Nat) : Term := mkSum (List.replicate n OT1.one)
+def P (x : Term) := OT1.theta OT1.one x
+def nVals : Array Term := #[num 1, num 2, OT1.omega, Term.Omega, P (num 1), OT1.plus (P (num 1)) (num 1), P (num 2),
+  OT1.plus (P (num 2)) (num 1), OT1.plus (P (num 2)) (P (num 1)), P (num 3), P OT1.omega, P (P (num 1)),
+  P (OT1.plus (P (num 1)) (num 1)), P (P (num 2)), P (OT1.plus (P (num 2)) (num 1)), P (OT1.plus (P (num 2)) (P (num 1))),
+  P (OT1.plus (P (num 2)) (P (num 2))), OT1.plus (P (P (num 2))) (P (num 2)), OT1.omegaPow (OT1.plus (P (num 1)) Term.Omega)]
+def nArgs : Array Term := #[.zero, num 1, num 2, OT1.omega, OT1.plus OT1.omega (num 1), Term.Omega, OT1.plus Term.Omega (num 1),
+  Term.psiOmega .zero, Term.dag 1 .zero]
+
+/-- Irreducible functions with 2 or 3 support points. -/
+def multi : Array (List (Term × Term)) := Id.run do
+  let vs := none :: nVals.toList.map some
+  let mut out := #[]
+  for (c, d, e) in [(Term.zero, num 1, num 2), (.zero, num 1, OT1.omega), (.zero, OT1.omega, OT1.plus OT1.omega (num 1)),
+      (num 1, OT1.omega, Term.Omega), (.zero, num 2, .psiOmega .zero)] do
+    for x in vs do for y in vs do for z in vs.take 6 do
+      let f := [(c, x), (d, y), (e, z)].filterMap fun (c, v) => v.map (c, ·)
+      if f.length ≥ 2 && OT1.irreducible f && !(out.contains f) then out := out.push f
+  return out
+
+/-- Finding 4: does t contain a ψ_Ω/ψ_𝕀-term that the repaired test rejects? -/
+partial def finding4 (t : Term) : Bool :=
+  match t with
+  | .add as => as.any finding4
+  | .phi a b => finding4 a || finding4 b
+  | .psiOmega a => finding4 a || (match ofRef a with | some x => !(Klt .zero (tr x) (tr x)) | none => false)
+  | .psiI _ a => finding4 a || (match ofRef a with | some x => !(KI (tr x) (tr x)) | none => false)
+  | .psi p f a => finding4 p || finding4 a || (fldL f).any finding4
+  | .dag _ t => finding4 t
+  | _ => false
+
+/-- Function-rich candidates: ψ^f_π with π from the pool and up to 3 support points. -/
+def nestCand (r : Rng) (mu : Array (List (Term × Term))) (pool : Array Term) : Rng × Term := Id.run do
+  let ps := pool.filter fun t => match t with | .psi .. => true | .dag .. => true | _ => false
+  let deep := ps.filter fun t => match t with | .psi _ (_ :: _) _ => true | _ => false
+  let (r, k) := r.next
+  let (r, p) := if k % 5 == 0 || deep.isEmpty then pick r ps else pick r deep
+  let (r, a0) := pick r pool
+  let (r, a1) := pick r pool
+  -- arguments that tend to pass K_π(π) < a
+  let a := match p, k / 5 % 4 with
+    | .psi _ _ b, 0 => OT1.plus b OT1.one
+    | .psi _ _ b, 1 => OT1.plus b a0
+    | .psi _ _ b, 2 => OT1.plus b (OT1.omegaPow (OT1.plus .IN a0))
+    | _, _ => if k % 2 == 0 then a0 else OT1.plus .IN a1
+  let (r, n) := r.next
+  let mut r := r
+  let mut f : List (Term × Term) := []
+  for _ in [0 : (if (match p with | .dag .. => true | _ => false) then n % 2 else n % 4)] do
+    let (r1, c) := pick r nArgs
+    let (r2, v) := pick r1 nVals
+    let (r3, v') := pick r2 pool
+    let (r4, m) := r3.next
+    r := r4
+    let v := if m % 6 == 0 && OT1.lt v' epsI then v' else v
+    if !(f.any fun q => q.1 == c) then f := f ++ [(c, v)]
+  let (r1, m) := r.next
+  if (match p with | .dag .. => false | _ => true) && m % 2 == 0 then
+    let (r2, g) := pick r1 mu
+    return (r2, .psi p g a)
+  r := r1
+  return (r, .psi p (f.mergeSort fun x y => OT1.le x.1 y.1) a)
+
+def grow (mu : Array (List (Term × Term))) (n : Nat) (seed : UInt64) : Array Term := Id.run do
+  let S := Term.dag 1 .zero
+  let mut pool := seedPool ++ #[Term.psi S [(num 2, num 4)] .IN, Term.psi S [(num 2, P (num 1))] (OT1.plus .IN OT1.one),
+    Term.psi S [(OT1.omega, OT1.omegaPow (OT1.plus .IN OT1.omega))] .IN, Term.psi S [(OT1.plus OT1.omega (num 1), P (num 1))] .IN,
+    Term.psi S [(OT1.omega, num 3)] .IN]
+  let mut r : Rng := ⟨seed⟩
+  let mut t := 0
+  while pool.size < n && t < 300 * n do
+    t := t + 1
+    let (r', c) := if t % 3 == 0 then candidate r pool else nestCand r mu pool
+    r := r'
+    if c != .zero && (ofRef c).isSome && !(pool.contains c) && OT1.isOT c && !(finding4 c) then pool := pool.push c
+  return pool
+
+partial def depth : Term → Nat
+  | .psi p _ _ => depth p + 1
+  | _ => 0
+
+/-- Which condition of OT1 (as written, with repair25) fails for a term accepted by F2? -/
+partial def why (t : Term) : String :=
+  match t with
+  | .psi p f a =>
+    if !(OT1.isOT p) || !(OT1.isOT a) || !((fldL f).all OT1.isOT) then "subterm"
+    else if !(OT1.funOK f) then "Def. 3.4.1 (digits)"
+    else match p with
+      | .dag .. => if !((fldL f).all (hull0 (SCset a))) then "(11)" else "UNEXPLAINED"
+      | _ => if !((fldL f ++ [OT1.p0 t]).all (inM t)) then "(13)" else
+          if !(allLt (Kl p (p :: a :: fldL f)) a) then "UNEXPLAINED" else "step 3.31.6 (F2: o(g) < o(f))"
+  | _ => "UNEXPLAINED"
+
+def run (mu : Array (List (Term × Term))) (n : Nat) (seed : UInt64) : IO Unit := do
+  let ref := grow mu n seed
+  let pool := ref.filterMap fun t => (ofRef t).map fun x => (t, x)
+  let N := pool.size
+  let nest := (pool.filter fun p => depth p.1 ≥ 2).size
+  let deep := (pool.filter fun p => depth p.1 ≥ 3).size
+  let multi := (pool.filter fun p => match p.1 with | .psi _ (_ :: _ :: _) _ => true | _ => false).size
+  let mut miss := 0; let mut ord := 0; let mut tot := 0; let mut cod := 0
+  for (t, x) in pool do
+    if !(isF x) then
+      miss := miss + 1
+      if miss ≤ 4 then IO.println s!"  F2 rejects {pp t}"
+    match t, x with
+    | .psi _ f _, .psi _ g _ =>
+      if some (code (trL g)) != (ofRef (OT1.oFn f)).map tr then
+        cod := cod + 1
+        if cod ≤ 4 then IO.println s!"  code differs: {pp t}: {pp (OT1.oFn f)}"
+    | _, _ => pure ()
+  for (t, x) in pool do for (u, y) in pool do
+    let a := ltF x y
+    if a != OT1.lt t u then
+      ord := ord + 1
+      if ord ≤ 4 then IO.println s!"  order differs (F2 {a}): {pp t}  vs  {pp u}"
+    if x != y && a == ltF y x then tot := tot + 1
+  -- candidates accepted by one side only
+  let mut r : Rng := ⟨seed + 7⟩
+  let mut both := 0; let mut onlyR := 0; let mut why' : List (String × Nat) := []
+  for _ in [0:4000] do
+    let (r', c) := nestCand r mu ref
+    r := r'
+    match ofRef c with
+    | none => pure ()
+    | some x =>
+      let a := OT1.isOT c && !(finding4 c); let b := isF x
+      if a && b then both := both + 1
+      if a && !b then
+        onlyR := onlyR + 1
+        if onlyR ≤ 3 then IO.println s!"  only reference: {pp c}"
+      if b && !a then
+        let w := why c
+        if w == "UNEXPLAINED" then IO.println s!"  only F2: {pp c}"
+        why' := if why'.any (·.1 == w) then why'.map fun p => if p.1 == w then (w, p.2 + 1) else p else (w, 1) :: why'
+  IO.println s!"seed {seed}: {N} terms ({nest} nested, {deep} of depth ≥ 3, {multi} with ≥ 2 points): rejected {miss}, code diffs {cod}, order diffs {ord}, trichotomy fails {tot}"
+  IO.println s!"   4000 candidates: both {both}, only reference {onlyR}, only F2 {why'}"
+end Z2Consistency.F2.Diff
+
+def main (args : List String) : IO Unit := do
+  let n := (args.head? >>= String.toNat?).getD 200
+  let mu := Z2Consistency.F2.Diff.multi
+  IO.println s!"{mu.size} irreducible functions with 2 or 3 points"
+  for s in [1, 2, 3] do Z2Consistency.F2.Diff.run mu n s.toUInt64
