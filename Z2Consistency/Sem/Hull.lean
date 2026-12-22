@@ -41,7 +41,8 @@ inductive Gen (a : O) (R : HullFam a) (β : O) : O → Prop
   | dag {x : O} : Gen a R β x → x < II → StC x → Gen a R β (dg x)
   | psiO {b : O} (hb : b < a) : Gen a R β b →
       R b hb (psiOmOf (R b hb)) b → Gen a R β (psiOmOf (R b hb))
-  | psiI {b : O} (hb : b < a) : Gen a R β b → Gen a R β (psiIOf (R b hb))
+  | psiI {b : O} (hb : b < a) : Gen a R β b → R b hb (psiIOf (R b hb)) b →
+      Gen a R β (psiIOf (R b hb))
   | psiS {π b : O} (hb : b < a) : Gen a R β π → (∃ y, y < II ∧ π = dg y) → Gen a R β b →
       R b hb (psiSOf (R b hb) π b) π → R b hb (psiSOf (R b hb) π b) b →
       Gen a R β (psiSOf (R b hb) π b)
@@ -70,7 +71,7 @@ theorem Gen_mono {a a' β β' : O} (ha : a ≤ a') (hβ : β ≤ β') {x : O}
   | phi _ _ ih1 ih2 => exact .phi ih1 ih2
   | dag _ hx hc ih => exact .dag ih hx hc
   | psiO hb _ h2 ih => exact .psiO (lt_of_lt_of_le hb ha) ih h2
-  | psiI hb _ ih => exact .psiI (lt_of_lt_of_le hb ha) ih
+  | psiI hb _ h2 ih => exact .psiI (lt_of_lt_of_le hb ha) ih h2
   | psiS hb _ hS _ h4 h5 ih1 ih3 => exact .psiS (lt_of_lt_of_le hb ha) ih1 hS ih3 h4 h5
 
 /-- C_a(β) ⊆ C_{a'}(β') for a ≤ a', β ≤ β'. -/

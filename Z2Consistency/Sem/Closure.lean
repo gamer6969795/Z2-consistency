@@ -48,7 +48,7 @@ theorem gen_iSup {a : O} {γ : ℕ → O} (hγ : Monotone γ) {x : O}
     exact ⟨max n m, .phi (mono (le_max_left _ _) h1) (mono (le_max_right _ _) h2)⟩
   | dag _ hx hc ih => obtain ⟨n, h⟩ := ih; exact ⟨n, .dag h hx hc⟩
   | psiO hb _ h2 ih => obtain ⟨n, h⟩ := ih; exact ⟨n, .psiO hb h h2⟩
-  | psiI hb _ ih => obtain ⟨n, h⟩ := ih; exact ⟨n, .psiI hb h⟩
+  | psiI hb _ h2 ih => obtain ⟨n, h⟩ := ih; exact ⟨n, .psiI hb h h2⟩
   | psiS hb _ hS _ h4 h5 ih1 ih3 =>
     obtain ⟨n, h1⟩ := ih1; obtain ⟨m, h3⟩ := ih3
     exact ⟨max n m, .psiS hb (mono (le_max_left _ _) h1) hS (mono (le_max_right _ _) h3) h4 h5⟩
@@ -72,7 +72,7 @@ theorem gen_limit {a π : O} (hπ : Order.IsSuccLimit π) {x : O}
     exact ⟨max n m, max_lt hn hm, .phi (mono (le_max_left _ _) h1) (mono (le_max_right _ _) h2)⟩
   | dag _ hx hc ih => obtain ⟨n, hn, h⟩ := ih; exact ⟨n, hn, .dag h hx hc⟩
   | psiO hb _ h2 ih => obtain ⟨n, hn, h⟩ := ih; exact ⟨n, hn, .psiO hb h h2⟩
-  | psiI hb _ ih => obtain ⟨n, hn, h⟩ := ih; exact ⟨n, hn, .psiI hb h⟩
+  | psiI hb _ h2 ih => obtain ⟨n, hn, h⟩ := ih; exact ⟨n, hn, .psiI hb h h2⟩
   | psiS hb _ hS _ h4 h5 ih1 ih3 =>
     obtain ⟨n, hn, h1⟩ := ih1; obtain ⟨m, hm, h3⟩ := ih3
     exact ⟨max n m, max_lt hn hm,

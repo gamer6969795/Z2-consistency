@@ -64,7 +64,7 @@ theorem gen_dg_inv {a β z : O} (h : Gen a (fun b _ => Hull b) β z) :
   | psiO hb _ _ _ =>
     intro x hx
     exact absurd hx (((psiOm_spec _).1).trans (Om_lt_dg x)).ne
-  | psiI hb _ _ =>
+  | psiI hb _ _ _ =>
     intro x hx
     exact absurd hx (psiI_ne_dg _ x)
   | @psiS π b hb _ hS _ h4 h5 _ _ =>

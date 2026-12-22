@@ -47,8 +47,9 @@ theorem hull_dag {a β x : O} (hx : Hull a β x) (h1 : x < II) (h2 : StC x) : Hu
 theorem hull_psiO {a β b : O} (hb : b < a) (h1 : Hull a β b) (h2 : Hull b (psiOm b) b) :
     Hull a β (psiOm b) := by
   rw [Hull_eq] at h1 ⊢; exact .psiO hb h1 h2
-theorem hull_psiI {a β b : O} (hb : b < a) (h1 : Hull a β b) : Hull a β (psiI b) := by
-  rw [Hull_eq] at h1 ⊢; exact .psiI hb h1
+theorem hull_psiI {a β b : O} (hb : b < a) (h1 : Hull a β b) (h2 : Hull b (psiI b) b) :
+    Hull a β (psiI b) := by
+  rw [Hull_eq] at h1 ⊢; exact .psiI hb h1 h2
 theorem hull_psiS {a β b y : O} (hb : b < a) (hy : y < II) (h1 : Hull a β (dg y))
     (h2 : Hull a β b) (h3 : Hull b (dg y) (dg y)) (h4 : Hull b (dg y) b) :
     Hull a β (psiS (dg y) b) := by
@@ -84,7 +85,8 @@ theorem psi_into_hull {M : Nat} (HV : VB M) {p b : T} (hx : isOT (T.psi p b) = t
   rcases hp with rfl | rfl | ⟨s, rfl, -, hss⟩
   · simp only [SVt] at hv
     exact hull_psiO hbA hbH (Hull_mono le_rfl zero_le hv)
-  · exact hull_psiI hbA hbH
+  · simp only [SVt] at hv
+    exact hull_psiI hbA hbH hv
   · simp only [SVt] at hv
     exact hull_psiS hbA (ev_stOrZero s hss).2 hpH hbH hv.1 hv.2
 
@@ -187,7 +189,9 @@ theorem ki_hull {M S : Nat} (HV : VB M) (HS : SB M S) {a : T} (ha : isOT a = tru
     · have hK : KI a (T.psi T.I c) = true → Hull (ev a) (psiI (ev a)) (ev (T.psi T.I c)) := by
         intro h
         simp only [KI, Bool.and_eq_true] at h
-        exact hull_psiI (HS _ _ (by sz) haM (by sz) hcO ha h.1) ((ihc (by sz) (by sz) hcO).1 h.2)
+        have hv := HV _ hxM hx
+        simp only [SVt] at hv
+        exact hull_psiI (HS _ _ (by sz) haM (by sz) hcO ha h.1) ((ihc (by sz) (by sz) hcO).1 h.2) hv
       refine ⟨hK, fun h => ?_⟩
       have h' : KI a (T.psi T.I c) = true := by simpa [KI, belowI] using h
       exact (psiI_spec _).2.2 _ (hK h') (psiI_spec _).1
