@@ -220,4 +220,57 @@ theorem sound_case7 (HS : Sound) {β α : T} (hβ : isOT β = true) (hα : isOT 
 
 #print axioms sound_case7
 
+/-! ### Clause 5(c), 5(d), relative to the converse K-lemma -/
+
+open Z2Consistency.Core in
+/-- Converse K-lemma:  ⟦x⟧ ∈ C_⟦a⟧(⟦δ⟧) ⇒ ¬ (a ≤ K_δ(x)). -/
+def ConvK : Prop := ∀ δ x a : T, isOT δ = true → isOT x = true → isOT a = true →
+  Hull (ev a) (ev δ) (ev x) → Kge δ x a = false
+
+open Z2Consistency.Core in
+/-- For valid ψ_κ(a):  {κ, a} ⊆ C_a(ψ_κ(a)). -/
+theorem psi_own_hull (HS : Sound) {q a : T} (hy : isOT (T.psi q a) = true) :
+    Hull (ev a) (ev (T.psi q a)) (ev q) ∧ Hull (ev a) (ev (T.psi q a)) (ev a) := by
+  obtain ⟨ha, hp⟩ := isOT_psi hy
+  have hv := hy
+  rcases hp with rfl | rfl | ⟨s, rfl, hs, hss⟩
+  · unfold isOT at hv; simp only [Bool.and_eq_true] at hv
+    exact ⟨hull_om _ _, klt_hull HS _ _ _ ha hy ha hv.2⟩
+  · unfold isOT at hv; simp only [Bool.and_eq_true] at hv
+    exact ⟨hull_ii _ _, klt_hull HS _ _ _ ha hy ha hv.2⟩
+  · unfold isOT at hv; simp only [Bool.and_eq_true] at hv
+    obtain ⟨⟨⟨⟨⟨-, -⟩, -⟩, hK1⟩, hK2⟩, -⟩ := hv
+    have h3 := klt_hull HS _ _ _ hs hs ha hK1
+    have h4 := klt_hull HS _ _ _ ha hs ha hK2
+    obtain ⟨-, -, r3, r4⟩ := psiS_spec (ev a) (ev s) h3 h4
+    exact ⟨r3, r4⟩
+
+open Z2Consistency.Core in
+theorem sound_case5 (HS : Sound) (HC : ConvK) {β α : T} (hβ : isOT β = true)
+    (hα : isOT α = true) (h : case5 β α = true) : ev β < ev α := by
+  rw [case5.eq_def] at h
+  split at h
+  · rename_i p b q a
+    simp only [Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq] at h
+    have hpO := isOT_psi_sub hβ
+    have hqO := isOT_psi_sub hα
+    have hbO := (isOT_psi hβ).1
+    have haO := (isOT_psi hα).1
+    rcases h with ((h | ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩) | ⟨h1, h2⟩) | ⟨⟨rfl, -⟩, h3⟩
+    · exact sound_5a HS hβ hα hpO h
+    · exact sound_5b HS hβ hα hqO haO h1 h2 h3 h4
+    · by_contra hle; push_neg at hle
+      have hab := (HS _ _ haO hbO h1).le
+      obtain ⟨o1, o2⟩ := psi_own_hull HS hα
+      have k1 := HC _ _ _ hβ hqO hbO (Hull_mono hab hle o1)
+      have k2 := HC _ _ _ hβ haO hbO (Hull_mono hab hle o2)
+      rw [k1, k2] at h2; simp at h2
+    · by_contra hle; push_neg at hle
+      obtain ⟨o1, -⟩ := psi_own_hull HS hα
+      have k1 := HC _ _ _ hβ hqO hbO (Hull_mono le_rfl hle o1)
+      rw [k1] at h3; simp at h3
+  · simp at h
+
+#print axioms sound_case5
+
 end Z2Consistency.Sem
