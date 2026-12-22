@@ -52,7 +52,7 @@ theorem hull_sub_range {a β x : O} (h : Hull a β x) : ∃ w, evalT a β w = x 
   | phi _ _ ih1 ih2 =>
     obtain ⟨w1, h1⟩ := ih1; obtain ⟨w2, h2⟩ := ih2
     exact ⟨⟨.phi, fun e => if e.down then w2 else w1⟩, by simp [evalT, h1, h2]⟩
-  | dag _ _ ih =>
+  | dag _ _ _ ih =>
     obtain ⟨w, h⟩ := ih
     exact ⟨⟨.dag, fun _ => w⟩, by simp [evalT, h]⟩
   | psiO hb _ _ ih =>

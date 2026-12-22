@@ -46,7 +46,7 @@ theorem gen_iSup {a : O} {γ : ℕ → O} (hγ : Monotone γ) {x : O}
   | phi _ _ ih1 ih2 =>
     obtain ⟨n, h1⟩ := ih1; obtain ⟨m, h2⟩ := ih2
     exact ⟨max n m, .phi (mono (le_max_left _ _) h1) (mono (le_max_right _ _) h2)⟩
-  | dag _ hx ih => obtain ⟨n, h⟩ := ih; exact ⟨n, .dag h hx⟩
+  | dag _ hx hc ih => obtain ⟨n, h⟩ := ih; exact ⟨n, .dag h hx hc⟩
   | psiO hb _ h2 ih => obtain ⟨n, h⟩ := ih; exact ⟨n, .psiO hb h h2⟩
   | psiI hb _ ih => obtain ⟨n, h⟩ := ih; exact ⟨n, .psiI hb h⟩
   | psiS hb _ hS _ h4 h5 ih1 ih3 =>
@@ -70,7 +70,7 @@ theorem gen_limit {a π : O} (hπ : Order.IsSuccLimit π) {x : O}
   | phi _ _ ih1 ih2 =>
     obtain ⟨n, hn, h1⟩ := ih1; obtain ⟨m, hm, h2⟩ := ih2
     exact ⟨max n m, max_lt hn hm, .phi (mono (le_max_left _ _) h1) (mono (le_max_right _ _) h2)⟩
-  | dag _ hx ih => obtain ⟨n, hn, h⟩ := ih; exact ⟨n, hn, .dag h hx⟩
+  | dag _ hx hc ih => obtain ⟨n, hn, h⟩ := ih; exact ⟨n, hn, .dag h hx hc⟩
   | psiO hb _ h2 ih => obtain ⟨n, hn, h⟩ := ih; exact ⟨n, hn, .psiO hb h h2⟩
   | psiI hb _ ih => obtain ⟨n, hn, h⟩ := ih; exact ⟨n, hn, .psiI hb h⟩
   | psiS hb _ hS _ h4 h5 ih1 ih3 =>
@@ -148,9 +148,12 @@ theorem psiI_spec (a : O) :
     · intro h0; have := hcl Om (hull_om a κ) Om_lt_II; rw [h0] at this
       exact (not_lt_zero this)
     · intro x hx
+      obtain ⟨c, hcx, hc, hdc⟩ := exists_StC x
+      rw [← hdc]
       apply hcl
-      · rw [Hull_eq]; exact .dag (.base hx) (hx.trans hκ)
-      · exact dg_lt_II (hx.trans hκ)
+      · rw [Hull_eq]
+        exact .dag (.base (hcx.trans_lt hx)) ((hcx.trans_lt hx).trans hκ) hc
+      · exact dg_lt_II ((hcx.trans_lt hx).trans hκ)
   have hmem : κ ∈ {κ | κ = II ∨ (IsLSt κ ∧ ∀ x, Hull a κ x → x < II → x < κ)} :=
     Or.inr ⟨hLSt κ hκ hcl, hcl⟩
   have hlt : psiI a < II := (csInf_le' hmem).trans_lt hκ

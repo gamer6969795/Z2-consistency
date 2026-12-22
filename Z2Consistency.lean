@@ -15,3 +15,5 @@ import Z2Consistency.Sem.Basic
 import Z2Consistency.Sem.Hull
 import Z2Consistency.Sem.Bound
 import Z2Consistency.Sem.Closure
+import Z2Consistency.Sem.Eval
+import Z2Consistency.Sem.KLemma

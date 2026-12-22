@@ -38,7 +38,7 @@ inductive Gen (a : O) (R : HullFam a) (β : O) : O → Prop
   | ii : Gen a R β II
   | add {x y : O} : Gen a R β x → Gen a R β y → Gen a R β (x + y)
   | phi {x y : O} : Gen a R β x → Gen a R β y → Gen a R β (veblen x y)
-  | dag {x : O} : Gen a R β x → x < II → Gen a R β (dg x)
+  | dag {x : O} : Gen a R β x → x < II → StC x → Gen a R β (dg x)
   | psiO {b : O} (hb : b < a) : Gen a R β b →
       R b hb (psiOmOf (R b hb)) b → Gen a R β (psiOmOf (R b hb))
   | psiI {b : O} (hb : b < a) : Gen a R β b → Gen a R β (psiIOf (R b hb))
@@ -68,7 +68,7 @@ theorem Gen_mono {a a' β β' : O} (ha : a ≤ a') (hβ : β ≤ β') {x : O}
   | ii => exact .ii
   | add _ _ ih1 ih2 => exact .add ih1 ih2
   | phi _ _ ih1 ih2 => exact .phi ih1 ih2
-  | dag _ hx ih => exact .dag ih hx
+  | dag _ hx hc ih => exact .dag ih hx hc
   | psiO hb _ h2 ih => exact .psiO (lt_of_lt_of_le hb ha) ih h2
   | psiI hb _ ih => exact .psiI (lt_of_lt_of_le hb ha) ih
   | psiS hb _ hS _ h4 h5 ih1 ih3 => exact .psiS (lt_of_lt_of_le hb ha) ih1 hS ih3 h4 h5
