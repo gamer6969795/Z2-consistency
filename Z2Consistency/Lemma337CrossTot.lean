@@ -86,7 +86,8 @@ theorem Kge_S_of (c c' : T) (k : Nat)
     alone (no transitivity needed). -/
 theorem tot_cross_SI (t b c : T) (hx : isOT (psi (dag t) b) = true) (hy : isOT (psi I c) = true)
     (IH : ∀ u v, isOT u = true → isOT v = true →
-      sizeOf u + sizeOf v < sizeOf (psi (dag t) b) + sizeOf (psi I c) → Tri u v) :
+      (sizeOf u + sizeOf v < sizeOf (psi (dag t) b) + sizeOf (psi I c) ∧ (sizeOf u ≤ sizeOf (psi (dag t) b) ∨ sizeOf u ≤ sizeOf (psi I c)) ∧
+        (sizeOf v ≤ sizeOf (psi (dag t) b) ∨ sizeOf v ≤ sizeOf (psi I c))) → Tri u v) :
     Tot (psi (dag t) b) (psi I c) := by
   obtain ⟨hb, hp⟩ := isOT_psi hx
   have htv : isOT (dag t) = true := by
@@ -165,7 +166,8 @@ theorem lt_of_case5_SS (t b s a : T) (hne : psi (dag t) b ≠ psi (dag s) a)
 theorem tot_cross_SS (t b s a : T) (hts : t ≠ s)
     (hx : isOT (psi (dag t) b) = true) (hy : isOT (psi (dag s) a) = true)
     (IH : ∀ u v, isOT u = true → isOT v = true →
-      sizeOf u + sizeOf v < sizeOf (psi (dag t) b) + sizeOf (psi (dag s) a) → Tri u v) :
+      (sizeOf u + sizeOf v < sizeOf (psi (dag t) b) + sizeOf (psi (dag s) a) ∧ (sizeOf u ≤ sizeOf (psi (dag t) b) ∨ sizeOf u ≤ sizeOf (psi (dag s) a)) ∧
+        (sizeOf v ≤ sizeOf (psi (dag t) b) ∨ sizeOf v ≤ sizeOf (psi (dag s) a))) → Tri u v) :
     Tot (psi (dag t) b) (psi (dag s) a) := by
   have dv : ∀ {p c}, isOT (psi (dag p) c) = true → isOT (dag p) = true := by
     intro p c h
@@ -202,7 +204,8 @@ theorem Tot_symm {x y : T} (h : Tot x y) : Tot y x := by
 
 /-- **Totality for every cross pair**, from the induction hypothesis. -/
 theorem tot_cross (x y : T) (hx : isOT x = true) (hy : isOT y = true) (hc : IsCross x y)
-    (IH : ∀ u v, isOT u = true → isOT v = true → sizeOf u + sizeOf v < sizeOf x + sizeOf y → Tri u v) :
+    (IH : ∀ u v, isOT u = true → isOT v = true → (sizeOf u + sizeOf v < sizeOf x + sizeOf y ∧ (sizeOf u ≤ sizeOf x ∨ sizeOf u ≤ sizeOf y) ∧
+        (sizeOf v ≤ sizeOf x ∨ sizeOf v ≤ sizeOf y)) → Tri u v) :
     Tot x y := by
   obtain ⟨π, b, κ, a, rfl, rfl, hne, hπ, hκ⟩ := hc
   rcases (isOT_psi hx).2 with h1 | h1 | ⟨t, rfl, _, _⟩
@@ -222,11 +225,34 @@ theorem tot_cross (x y : T) (hx : isOT x = true) (hy : isOT y = true) (hc : IsCr
     cross pairs (ψ-terms with different non-Ω subscripts).  Totality holds
     for all pairs unconditionally (given the induction). -/
 theorem tri_F0' (HcrossAsym : ∀ x y, isOT x = true → isOT y = true → IsCross x y →
-      (∀ u v, isOT u = true → isOT v = true → sizeOf u + sizeOf v < sizeOf x + sizeOf y → Tri u v) →
+      (∀ u v, isOT u = true → isOT v = true → (sizeOf u + sizeOf v < sizeOf x + sizeOf y ∧ (sizeOf u ≤ sizeOf x ∨ sizeOf u ≤ sizeOf y) ∧
+        (sizeOf v ≤ sizeOf x ∨ sizeOf v ≤ sizeOf y)) → Tri u v) →
       ¬ (lt x y = true ∧ lt y x = true)) :
     ∀ x y, isOT x = true → isOT y = true → Tri x y :=
   tri_F0 (fun x y hx hy hc IH => ⟨tot_cross x y hx hy hc IH, HcrossAsym x y hx hy hc IH⟩)
 
 #print axioms tri_F0'
+
+/-- Size-capped version: cross-pair asymmetry for terms of size ≤ M gives
+    trichotomy for all valid pairs of size ≤ M. -/
+theorem tri_F0_le (M : Nat) (HcrossAsym : ∀ x y, isOT x = true → isOT y = true →
+      sizeOf x ≤ M → sizeOf y ≤ M → IsCross x y → ¬ (lt x y = true ∧ lt y x = true)) :
+    ∀ x y, isOT x = true → isOT y = true → sizeOf x ≤ M → sizeOf y ≤ M → Tri x y := by
+  have main : ∀ n x y, sizeOf x + sizeOf y ≤ n → sizeOf x ≤ M → sizeOf y ≤ M →
+      isOT x = true → isOT y = true → Tri x y := by
+    intro n
+    induction n with
+    | zero => intro x y h; have := sizeOf_pos x; omega
+    | succ n ih =>
+      intro x y hn hxM hyM hx hy
+      have IH : ∀ u v, isOT u = true → isOT v = true →
+          (sizeOf u + sizeOf v < sizeOf x + sizeOf y ∧ (sizeOf u ≤ sizeOf x ∨ sizeOf u ≤ sizeOf y) ∧
+            (sizeOf v ≤ sizeOf x ∨ sizeOf v ≤ sizeOf y)) → Tri u v :=
+        fun u v hu hv hs => ih u v (by omega) (by omega) (by omega) hu hv
+      exact tri_step x y hx hy IH
+        (fun hc => ⟨tot_cross x y hx hy hc IH, HcrossAsym x y hx hy hxM hyM hc⟩)
+  exact fun x y hx hy hxM hyM => main _ x y (Nat.le_refl _) hxM hyM hx hy
+
+#print axioms tri_F0_le
 
 end Z2Consistency.Core

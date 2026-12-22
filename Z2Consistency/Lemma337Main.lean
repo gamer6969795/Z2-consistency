@@ -139,7 +139,8 @@ theorem same_from_IH (π b a : T)
     (hπ : π = Om ∨ π = I ∨ ∃ t, π = dag t ∧ stOrZero t = true) (hπv : isOT π = true)
     (hb : isOT b = true) (ha : isOT a = true)
     (IH : ∀ u v, isOT u = true → isOT v = true →
-      sizeOf u + sizeOf v < sizeOf (psi π b) + sizeOf (psi π a) → Tri u v) :
+      (sizeOf u + sizeOf v < sizeOf (psi π b) + sizeOf (psi π a) ∧ (sizeOf u ≤ sizeOf (psi π b) ∨ sizeOf u ≤ sizeOf (psi π a)) ∧
+        (sizeOf v ≤ sizeOf (psi π b) ∨ sizeOf v ≤ sizeOf (psi π a))) → Tri u v) :
     Tri (psi π b) (psi π a) := by
   apply tri_psi_same π b a hπ (IH b a hb ha (by simp; omega))
   · intro y h
@@ -159,7 +160,8 @@ theorem stOrZero_dag_of_isOT {t : T} (h : isOT (dag t) = true) : stOrZero (dag t
 theorem stable_from_IH (t y : T) (hx : isOT (dag t) = true) (hy : isOT y = true)
     (hys : stOrZero y = true)
     (IH : ∀ u v, isOT u = true → isOT v = true →
-      sizeOf u + sizeOf v < sizeOf (dag t) + sizeOf y → Tri u v) : Tri (dag t) y := by
+      (sizeOf u + sizeOf v < sizeOf (dag t) + sizeOf y ∧ (sizeOf u ≤ sizeOf (dag t) ∨ sizeOf u ≤ sizeOf y) ∧
+        (sizeOf v ≤ sizeOf (dag t) ∨ sizeOf v ≤ sizeOf y)) → Tri u v) : Tri (dag t) y := by
   apply tri_stable (dag t) y (stOrZero_dag_of_isOT hx) hys
   intro u v hu hv su sv
   have hne : u ≠ dag t := by intro h; subst h; simp [isBase] at hu
@@ -170,7 +172,8 @@ theorem stable_from_IH (t y : T) (hx : isOT (dag t) = true) (hy : isOT y = true)
 /-- Case 4 from the induction hypothesis. -/
 theorem case4_from_IH (t b s : T) (hx : isOT (psi (dag t) b) = true) (hy : isOT (dag s) = true)
     (IH : ∀ u v, isOT u = true → isOT v = true →
-      sizeOf u + sizeOf v < sizeOf (psi (dag t) b) + sizeOf (dag s) → Tri u v) :
+      (sizeOf u + sizeOf v < sizeOf (psi (dag t) b) + sizeOf (dag s) ∧ (sizeOf u ≤ sizeOf (psi (dag t) b) ∨ sizeOf u ≤ sizeOf (dag s)) ∧
+        (sizeOf v ≤ sizeOf (psi (dag t) b) ∨ sizeOf v ≤ sizeOf (dag s))) → Tri u v) :
     Tri (psi (dag t) b) (dag s) := by
   obtain ⟨_, hp⟩ := isOT_psi hx
   have ht : isOT (dag t) = true ∧ stOrZero t = true := by
@@ -188,7 +191,8 @@ theorem isOT_I : isOT I = true := by unfold isOT; rfl
 /-- **All atom pairs**, from the induction hypothesis and the open cross case. -/
 theorem tri_atoms (x y : T) (hx : isOT x = true) (hy : isOT y = true)
     (ax : isAtom x = true) (ay : isAtom y = true)
-    (IH : ∀ u v, isOT u = true → isOT v = true → sizeOf u + sizeOf v < sizeOf x + sizeOf y → Tri u v)
+    (IH : ∀ u v, isOT u = true → isOT v = true → (sizeOf u + sizeOf v < sizeOf x + sizeOf y ∧ (sizeOf u ≤ sizeOf x ∨ sizeOf u ≤ sizeOf y) ∧
+        (sizeOf v ≤ sizeOf x ∨ sizeOf v ≤ sizeOf y)) → Tri u v)
     (Hc : IsCross x y → Tri x y) : Tri x y := by
   by_cases e : x = y
   · subst e; exact tri_refl x
@@ -256,7 +260,8 @@ theorem tri_atoms (x y : T) (hx : isOT x = true) (hy : isOT y = true)
 
 /-- One induction step: every shape pair. -/
 theorem tri_step (x y : T) (hx : isOT x = true) (hy : isOT y = true)
-    (IH : ∀ u v, isOT u = true → isOT v = true → sizeOf u + sizeOf v < sizeOf x + sizeOf y → Tri u v)
+    (IH : ∀ u v, isOT u = true → isOT v = true → (sizeOf u + sizeOf v < sizeOf x + sizeOf y ∧ (sizeOf u ≤ sizeOf x ∨ sizeOf u ≤ sizeOf y) ∧
+        (sizeOf v ≤ sizeOf x ∨ sizeOf v ≤ sizeOf y)) → Tri u v)
     (Hc : IsCross x y → Tri x y) : Tri x y := by
   match x, y with
   | zero, y => exact tri_zero y
@@ -297,7 +302,8 @@ theorem tri_step (x y : T) (hx : isOT x = true) (hy : isOT y = true)
     both x < y and y < x. -/
 theorem tri_F0
     (Hcross : ∀ x y, isOT x = true → isOT y = true → IsCross x y →
-      (∀ u v, isOT u = true → isOT v = true → sizeOf u + sizeOf v < sizeOf x + sizeOf y → Tri u v) →
+      (∀ u v, isOT u = true → isOT v = true → (sizeOf u + sizeOf v < sizeOf x + sizeOf y ∧ (sizeOf u ≤ sizeOf x ∨ sizeOf u ≤ sizeOf y) ∧
+        (sizeOf v ≤ sizeOf x ∨ sizeOf v ≤ sizeOf y)) → Tri u v) →
       Tri x y) :
     ∀ x y, isOT x = true → isOT y = true → Tri x y := by
   have main : ∀ n x y, sizeOf x + sizeOf y ≤ n → isOT x = true → isOT y = true → Tri x y := by
@@ -307,7 +313,8 @@ theorem tri_F0
     | succ n ih =>
       intro x y hn hx hy
       have IH : ∀ u v, isOT u = true → isOT v = true →
-          sizeOf u + sizeOf v < sizeOf x + sizeOf y → Tri u v :=
+          (sizeOf u + sizeOf v < sizeOf x + sizeOf y ∧ (sizeOf u ≤ sizeOf x ∨ sizeOf u ≤ sizeOf y) ∧
+        (sizeOf v ≤ sizeOf x ∨ sizeOf v ≤ sizeOf y)) → Tri u v :=
         fun u v hu hv hs => ih u v (by omega) hu hv
       exact tri_step x y hx hy IH (fun hc => Hcross x y hx hy hc IH)
   exact fun x y hx hy => main _ x y (Nat.le_refl _) hx hy
