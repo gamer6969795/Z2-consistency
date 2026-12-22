@@ -1,5 +1,7 @@
 name = "z2-consistency"
 defaultTargets = ["Z2Consistency"]
+# Our files are not `module`s; without this Lake repeats a warning 2^depth times (GBs of log).
+allowNonModules = true
 
 [[require]]
 name = "mathlib"
