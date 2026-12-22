@@ -94,30 +94,42 @@ theorem dg_le_of_lt {x y : O} (h : x < dg y) : dg x ≤ dg y := by
   have := Cardinal.lt_ord.1 (show x < (dgC y).ord from h)
   exact Order.le_of_lt_succ this
 
+open Z2Consistency.Core
+
 /-! ### Prop. 3.20 for F₀:  T < ψ_{T†}(b) -/
 
-open Z2Consistency.Core in
-theorem base_lt_psiS (HS : Sound) {s b : T} (hx : isOT (T.psi (T.dag s) b) = true) :
-    ev s < ev (T.psi (T.dag s) b) := by
-  obtain ⟨hb, hp⟩ := isOT_psi hx
-  have hv := hx
-  unfold isOT at hv; simp only [Bool.and_eq_true] at hv
-  obtain ⟨⟨⟨⟨⟨hds, -⟩, -⟩, hK1⟩, hK2⟩, -⟩ := hv
-  have hss : stOrZero s = true := (isOT_dag hds).2
+theorem base_lt_psiS {M : Nat} (HV : VB M) {s b : T} (hx : isOT (T.psi (T.dag s) b) = true)
+    (hxM : sizeOf (T.psi (T.dag s) b) ≤ M) : ev s < ev (T.psi (T.dag s) b) := by
+  obtain ⟨-, hp⟩ := isOT_psi hx
+  have hss : stOrZero s = true := by
+    rcases hp with h | h | ⟨s', h, -, h'⟩
+    · cases h
+    · cases h
+    · cases h; exact h'
   obtain ⟨hc, hlt⟩ := ev_stOrZero s hss
-  have h3 := klt_hull HS _ _ _ hds hds hb hK1
-  have h4 := klt_hull HS _ _ _ hb hds hb hK2
-  obtain ⟨r1, r2, r3, -⟩ := psiS_spec (ev b) (ev s) h3 h4
+  have hv := HV _ hxM hx
+  simp only [SVt] at hv
+  obtain ⟨r1, r2, r3, -⟩ := psiS_spec (ev b) (ev s) hv.1 hv.2
   show ev s < psiS (dg (ev s)) (ev b)
   rcases hull_dg_inv r3 hc hlt with h | h
   · exact absurd (h.trans r1) (_root_.lt_irrefl _)
   · exact r2 _ h (lt_dg _)
 
-/-! ### Soundness of clauses 2, 3, 4 -/
+theorem isOT_psi_sub {p b : T} (h : isOT (T.psi p b) = true) : isOT p = true := by
+  obtain ⟨-, hp⟩ := isOT_psi h
+  rcases hp with rfl | rfl | ⟨s, rfl, hs, -⟩
+  · exact isOT_Om
+  · exact isOT_I
+  · exact hs
 
-open Z2Consistency.Core in
-theorem sound_case2 (HS : Sound) {β α : T} (hβ : isOT β = true) (hα : isOT α = true)
-    (h : case2 β α = true) : ev β < ev α := by
+/-! ### Soundness of clauses 2, 3, 4, 7 -/
+
+section clauses
+variable {M S : Nat} (HV : VB M) (HS : SB M S) {β α : T} (hβ : isOT β = true)
+  (hα : isOT α = true) (hβM : sizeOf β ≤ M) (hαM : sizeOf α ≤ M) (hS : sizeOf β + sizeOf α ≤ S)
+include HV HS hβ hα hβM hαM hS
+
+theorem sound_case2 (h : case2 β α = true) : ev β < ev α := by
   rw [case2.eq_def] at h
   split at h
   · rename_i t s
@@ -126,19 +138,17 @@ theorem sound_case2 (HS : Sound) {β α : T} (hβ : isOT β = true) (hα : isOT 
     have : ev (T.dag t) ≤ ev s := by
       rcases h.2 with h' | h'
       · rw [h']
-      · exact (HS _ _ hβ hs h').le
+      · exact (HS _ _ hβM (by sz) (by sz) hβ hs h').le
     exact this.trans_lt (lt_dg _)
   · simp at h
 
-open Z2Consistency.Core in
-theorem sound_case3 (HS : Sound) {β α : T} (hβ : isOT β = true) (hα : isOT α = true)
-    (h : case3 β α = true) : ev β < ev α := by
+theorem sound_case3 (h : case3 β α = true) : ev β < ev α := by
   rw [case3.eq_def] at h
   split at h
   · rename_i t a
     simp only [Bool.and_eq_true] at h
     have ht := (isOT_dag hβ).1
-    have h1 := HS _ _ ht hα h.2
+    have h1 := HS _ _ (by sz) hαM (by sz) ht hα h.2
     exact (psiI_spec _).2.1.2 _ h1
   · rename_i b s
     simp only [Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq] at h
@@ -146,54 +156,29 @@ theorem sound_case3 (HS : Sound) {β α : T} (hβ : isOT β = true) (hα : isOT 
     have : ev (T.psi T.I b) ≤ ev s := by
       rcases h.2 with h' | h'
       · rw [h']
-      · exact (HS _ _ hβ hs h').le
+      · exact (HS _ _ hβM (by sz) (by sz) hβ hs h').le
     exact this.trans_lt (lt_dg _)
   · simp at h
 
-open Z2Consistency.Core in
-theorem sound_case4 (HS : Sound) {β α : T} (hβ : isOT β = true) (hα : isOT α = true)
-    (h : case4 β α = true) : ev β < ev α := by
+theorem sound_case4 (h : case4 β α = true) : ev β < ev α := by
   rw [case4.eq_def] at h
   split at h
   · rename_i t s a
     simp only [Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq] at h
-    obtain ⟨-, hp⟩ := isOT_psi hα
-    have hs : isOT s = true := by
-      rcases hp with h' | h' | ⟨s', h', hs', -⟩
-      · cases h'
-      · cases h'
-      · cases h'; exact (isOT_dag hs').1
+    have hs : isOT s = true := (isOT_dag (isOT_psi_sub hα)).1
     have : ev (T.dag t) ≤ ev s := by
       rcases h.2 with h' | h'
       · rw [h']
-      · exact (HS _ _ hβ hs h').le
-    exact this.trans_lt (base_lt_psiS HS hα)
+      · exact (HS _ _ hβM (by sz) (by sz) hβ hs h').le
+    exact this.trans_lt (base_lt_psiS HV hα hαM)
   · rename_i t b s
     simp only [Bool.and_eq_true] at h
-    obtain ⟨-, hp⟩ := isOT_psi hβ
-    have ht : isOT t = true := by
-      rcases hp with h' | h' | ⟨s', h', hs', -⟩
-      · cases h'
-      · cases h'
-      · cases h'; exact (isOT_dag hs').1
-    have h1 : ev t < dg (ev s) := HS _ _ ht hα h.2
-    have h2 := (psi_facts HS hβ).1
-    exact h2.trans_le (dg_le_of_lt h1)
+    have ht : isOT t = true := (isOT_dag (isOT_psi_sub hβ)).1
+    have h1 : ev t < dg (ev s) := HS _ _ (by sz) hαM (by sz) ht hα h.2
+    exact (psi_facts HV hβ hβM).1.trans_le (dg_le_of_lt h1)
   · simp at h
 
-#print axioms sound_case4
-
-open Z2Consistency.Core in
-theorem isOT_psi_sub {p b : T} (h : isOT (T.psi p b) = true) : isOT p = true := by
-  obtain ⟨-, hp⟩ := isOT_psi h
-  rcases hp with rfl | rfl | ⟨s, rfl, hs, -⟩
-  · exact isOT_Om
-  · exact isOT_I
-  · exact hs
-
-open Z2Consistency.Core in
-theorem sound_case7 (HS : Sound) {β α : T} (hβ : isOT β = true) (hα : isOT α = true)
-    (h : case7 β α = true) : ev β < ev α := by
+theorem sound_case7 (h : case7 β α = true) : ev β < ev α := by
   rw [case7.eq_def] at h
   split at h
   · rename_i t b s a
@@ -203,51 +188,52 @@ theorem sound_case7 (HS : Sound) {β α : T} (hβ : isOT β = true) (hα : isOT 
     have htO := isOT_psi_sub hβ
     have hsO := isOT_psi_sub hα
     rcases h' with h1 | ⟨h1, h2⟩
-    · exact (psi_facts HS hβ).1.trans (HS _ _ htO hα h1)
+    · exact (psi_facts HV hβ hβM).1.trans (HS _ _ (by sz) hαM (by sz) htO hα h1)
     · exfalso
       cases t with
       | dag t' =>
         cases s with
         | dag s' =>
-          have e1 := base_lt_psiS HS hβ
-          have e2 := HS _ _ hβ hsO h1
-          have e3 := HS _ _ hsO htO h2
+          have e1 := base_lt_psiS HV hβ hβM
+          have e2 := HS _ _ hβM (by sz) (by sz) hβ hsO h1
+          have e3 := HS _ _ (by sz) (by sz) (by sz) hsO htO h2
           have : dg (ev t') ≤ dg (ev s') := dg_le_of_lt (e1.trans e2)
           exact absurd e3 (not_lt.2 this)
         | _ => simp [isSSt] at hs
       | _ => simp [isSSt] at ht
   · simp at h
 
-#print axioms sound_case7
+end clauses
 
 /-! ### Clause 5(c), 5(d), relative to the converse K-lemma -/
 
-open Z2Consistency.Core in
-/-- Converse K-lemma:  ⟦x⟧ ∈ C_⟦a⟧(⟦δ⟧) ⇒ ¬ (a ≤ K_δ(x)). -/
-def ConvK : Prop := ∀ δ x a : T, isOT δ = true → isOT x = true → isOT a = true →
+/-- Converse K-lemma (size-capped):  ⟦x⟧ ∈ C_⟦a⟧(⟦δ⟧) ⇒ ¬ (a ≤ K_δ(x)). -/
+def CB (M S : Nat) : Prop := ∀ δ x a : T, sizeOf δ ≤ M → sizeOf x ≤ M → sizeOf a ≤ M →
+  sizeOf x + sizeOf δ < S → sizeOf x + sizeOf a < S →
+  isOT δ = true → isOT x = true → isOT a = true →
   Hull (ev a) (ev δ) (ev x) → Kge δ x a = false
 
-open Z2Consistency.Core in
 /-- For valid ψ_κ(a):  {κ, a} ⊆ C_a(ψ_κ(a)). -/
-theorem psi_own_hull (HS : Sound) {q a : T} (hy : isOT (T.psi q a) = true) :
+theorem psi_own_hull {M : Nat} (HV : VB M) {q a : T} (hy : isOT (T.psi q a) = true)
+    (hyM : sizeOf (T.psi q a) ≤ M) :
     Hull (ev a) (ev (T.psi q a)) (ev q) ∧ Hull (ev a) (ev (T.psi q a)) (ev a) := by
   obtain ⟨ha, hp⟩ := isOT_psi hy
-  have hv := hy
+  have hv := HV _ hyM hy
   rcases hp with rfl | rfl | ⟨s, rfl, hs, hss⟩
-  · unfold isOT at hv; simp only [Bool.and_eq_true] at hv
-    exact ⟨hull_om _ _, Hull_mono le_rfl zero_le (klt_hull HS _ _ _ ha isOT_zero ha hv.2)⟩
-  · unfold isOT at hv; simp only [Bool.and_eq_true] at hv
-    exact ⟨hull_ii _ _, (ki_hull HS ha a ha).1 hv.2⟩
-  · unfold isOT at hv; simp only [Bool.and_eq_true] at hv
-    obtain ⟨⟨⟨⟨⟨-, -⟩, -⟩, hK1⟩, hK2⟩, -⟩ := hv
-    have h3 := klt_hull HS _ _ _ hs hs ha hK1
-    have h4 := klt_hull HS _ _ _ ha hs ha hK2
-    obtain ⟨-, -, r3, r4⟩ := psiS_spec (ev a) (ev s) h3 h4
+  · simp only [SVt] at hv
+    exact ⟨hull_om _ _, Hull_mono le_rfl zero_le hv⟩
+  · simp only [SVt] at hv
+    exact ⟨hull_ii _ _, hv⟩
+  · simp only [SVt] at hv
+    obtain ⟨-, -, r3, r4⟩ := psiS_spec (ev a) (ev s) hv.1 hv.2
     exact ⟨r3, r4⟩
 
-open Z2Consistency.Core in
-theorem sound_case5 (HS : Sound) (HC : ConvK) {β α : T} (hβ : isOT β = true)
-    (hα : isOT α = true) (h : case5 β α = true) : ev β < ev α := by
+section clause5
+variable {M S : Nat} (HV : VB M) (HS : SB M S) (HC : CB M S) {β α : T} (hβ : isOT β = true)
+  (hα : isOT α = true) (hβM : sizeOf β ≤ M) (hαM : sizeOf α ≤ M) (hS : sizeOf β + sizeOf α ≤ S)
+include HV HS HC hβ hα hβM hαM hS
+
+theorem sound_case5 (h : case5 β α = true) : ev β < ev α := by
   rw [case5.eq_def] at h
   split at h
   · rename_i p b q a
@@ -257,87 +243,91 @@ theorem sound_case5 (HS : Sound) (HC : ConvK) {β α : T} (hβ : isOT β = true)
     have hbO := (isOT_psi hβ).1
     have haO := (isOT_psi hα).1
     rcases h with ((h | ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩) | ⟨h1, h2⟩) | ⟨⟨rfl, -⟩, h3⟩
-    · exact sound_5a HS hβ hα hpO h
-    · exact sound_5b HS hβ hα hqO haO h1 h2 h3 h4
+    · exact sound_5a HV HS hβ hα hpO hβM hαM hS h
+    · exact sound_5b HV HS hβ hα hpO hqO hbO haO hβM hαM hS h1 h2 h3 h4
     · by_contra hle; push_neg at hle
-      have hab := (HS _ _ haO hbO h1).le
-      obtain ⟨o1, o2⟩ := psi_own_hull HS hα
-      have k1 := HC _ _ _ hβ hqO hbO (Hull_mono hab hle o1)
-      have k2 := HC _ _ _ hβ haO hbO (Hull_mono hab hle o2)
+      have hab := (HS _ _ (by sz) (by sz) (by sz) haO hbO h1).le
+      obtain ⟨o1, o2⟩ := psi_own_hull HV hα hαM
+      have k1 := HC _ _ _ hβM (by sz) (by sz) (by sz) (by sz) hβ hqO hbO
+        (Hull_mono hab hle o1)
+      have k2 := HC _ _ _ hβM (by sz) (by sz) (by sz) (by sz) hβ haO hbO
+        (Hull_mono hab hle o2)
       rw [k1, k2] at h2; simp at h2
     · by_contra hle; push_neg at hle
-      obtain ⟨o1, -⟩ := psi_own_hull HS hα
-      have k1 := HC _ _ _ hβ hqO hbO (Hull_mono le_rfl hle o1)
+      obtain ⟨o1, -⟩ := psi_own_hull HV hα hαM
+      have k1 := HC _ _ _ hβM (by sz) (by sz) (by sz) (by sz) hβ hqO hbO
+        (Hull_mono le_rfl hle o1)
       rw [k1] at h3; simp at h3
   · simp at h
+
+end clause5
 
 #print axioms sound_case5
 
 /-! ### The ltSC dispatcher -/
 
-open Z2Consistency.Core in
-theorem sc_lt_II (HS : Sound) {x : T} (hx : isOT x = true) (hsc : isSC x = true) (hI : x ≠ T.I) :
-    ev x < II := by
+theorem sc_lt_II {M : Nat} (HV : VB M) {x : T} (hx : isOT x = true) (hxM : sizeOf x ≤ M)
+    (hsc : isSC x = true) (hI : x ≠ T.I) : ev x < II := by
   cases x with
   | zero | add _ _ | phi _ _ => simp [isSC] at hsc
   | Om => exact Om_lt_II
   | I => exact absurd rfl hI
   | dag t => exact dg_lt_II (ev_stOrZero t (isOT_dag hx).2).2
   | psi p b =>
-    have h1 := (psi_facts HS hx).1
+    have h1 := (psi_facts HV hx hxM).1
     rcases (isOT_psi hx).2 with rfl | rfl | ⟨s, rfl, -, hss⟩
     · exact h1.trans Om_lt_II
     · exact h1
     · exact h1.trans (dg_lt_II (ev_stOrZero s hss).2)
 
-open Z2Consistency.Core in
 /-- Ω is below every valid SC term other than Ω, 𝕀 and ψ_Ω(·). -/
-theorem Om_lt_sc (HS : Sound) {x : T} (hx : isOT x = true) (hsc : isSC x = true)
-    (hO : x ≠ T.Om) (hpO : ∀ b, x ≠ T.psi T.Om b) : Om < ev x := by
+theorem Om_lt_sc {M : Nat} (HV : VB M) {x : T} (hx : isOT x = true) (hxM : sizeOf x ≤ M)
+    (hsc : isSC x = true) (hO : x ≠ T.Om) (hpO : ∀ b, x ≠ T.psi T.Om b) : Om < ev x := by
   cases x with
   | zero | add _ _ | phi _ _ => simp [isSC] at hsc
   | Om => exact absurd rfl hO
   | I => exact Om_lt_II
   | dag t => exact Om_lt_dg _
   | psi p b =>
-    have hf := psi_facts HS hx
+    have hf := psi_facts HV hx hxM
     rcases (isOT_psi hx).2 with rfl | rfl | ⟨s, rfl, -, hss⟩
     · exact absurd rfl (hpO b)
     · exact hf.2 _ (hull_om _ _) Om_lt_II
     · exact hf.2 _ (hull_om _ _) (Om_lt_dg _)
 
-open Z2Consistency.Core in
-theorem sound_ltSC (HS : Sound) (HC : ConvK) {x y : T} (hx : isOT x = true) (hy : isOT y = true)
+theorem sound_ltSC {M S : Nat} (HV : VB M) (HS : SB M S) (HC : CB M S) {x y : T}
+    (hx : isOT x = true) (hy : isOT y = true) (hxM : sizeOf x ≤ M) (hyM : sizeOf y ≤ M)
+    (hS : sizeOf x + sizeOf y ≤ S)
     (hxs : isSC x = true) (hys : isSC y = true) (h : ltSC x y = true) : ev x < ev y := by
   rw [ltSC.eq_def] at h
   by_cases hxy : x = y
   · simp [hxy] at h
   simp only [hxy, if_false] at h
   by_cases hyI : y = T.I
-  · subst hyI; exact sc_lt_II HS hx hxs hxy
+  · subst hyI; exact sc_lt_II HV hx hxM hxs hxy
   simp only [hyI, if_false] at h
   by_cases hxI : x = T.I
   · simp [hxI] at h
   simp only [hxI, if_false] at h
-  have five := fun (h' : case5 x y = true) => sound_case5 HS HC hx hy h'
+  have five := fun (h' : case5 x y = true) => sound_case5 HV HS HC hx hy hxM hyM hS h'
   split at h
   · exact five h
   · rename_i b hne
-    have := (psi_facts HS hx).1
+    have := (psi_facts HV hx hxM).1
     show psiOm (ev b) < ev y
     by_cases hyO : y = T.Om
     · subst hyO; exact this
-    · exact this.trans (Om_lt_sc HS hy hys hyO (fun c hc => hne c hc))
+    · exact this.trans (Om_lt_sc HV hy hyM hys hyO (fun c hc => hne c hc))
   · simp at h
-  · exact Om_lt_sc HS hy hys (Ne.symm hxy) (fun c hc => by subst hc; simp_all)
+  · exact Om_lt_sc HV hy hyM hys (Ne.symm hxy) (fun c hc => by subst hc; simp_all)
   · simp at h
   · simp only [Bool.or_eq_true] at h
     rcases h with (((h | h) | h) | h) | h
-    · exact sound_case2 HS hx hy h
-    · exact sound_case3 HS hx hy h
-    · exact sound_case4 HS hx hy h
+    · exact sound_case2 HV HS hx hy hxM hyM hS h
+    · exact sound_case3 HV HS hx hy hxM hyM hS h
+    · exact sound_case4 HV HS hx hy hxM hyM hS h
     · exact five h
-    · exact sound_case7 HS hx hy h
+    · exact sound_case7 HV HS hx hy hxM hyM hS h
 
 #print axioms sound_ltSC
 
