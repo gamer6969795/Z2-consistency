@@ -139,12 +139,18 @@ asymmetry or transitivity on 133 function-rich terms; with `repair25 = false` th
 finds 153 transitivity failures (144 terms).  Run `lake exe lxsweep terms` for each setting
 (it is a compile-time constant; the default is `true`).
 
+* `Fix/Section5.lean`, `h_canon`, `splice_canon`: the two operations by which §5 builds finite
+  functions, h_b(g;a) and h_{b0}(g;a) ∗ f^{b0+1}, preserve the strengthened irreducibility
+  (finite gaps only).
+* `Fix/Transfinite.lean`, `sysT`, `repaired_order_wf`: θ̃_d for all ordinals d via the Veblen
+  function; the repaired order is a well-order for ARBITRARY supports, values < ε_{Λ+1}.
+
 NOT done:
-* the instance for transfinite supports and exponents using θ̃_b, b ≥ ω (needs φ_b, b > 0);
-  the abstract theorem covers it once the 6 axioms are checked, `Step.lean` does not yet;
+* values ≥ ε_{Λ+1} (monomials θ̃_b with b ≥ ω), which §5 needs by Finding 6; the abstract
+  theorem covers them once the axioms of `Sys` are checked;
+* `Step.lean` and `Section5.lean` for transfinite supports;
 * Lemma 3.37 for terms with finite functions (only the comparison of the functions is proved);
-* re-proving Props. 3.26/3.27 (the set-theoretic meaning of the order);
-* checking that the functions built in the cut-elimination part (§5) stay canonical.
+* re-proving Props. 3.26/3.27 (the set-theoretic meaning of the order).
 
 Two purely local fixes of the test in Def. 3.25 (`lxR`, `lxS` in `LxSweep.lean`) still have cycles.
 
@@ -154,6 +160,19 @@ this because the generated pools contain no such functions.
 Note on the semantic route beyond F₀: ψ^f with f ≠ ∅ needs shrewd cardinals (Lemma 3.18),
 whose existence Lean + Mathlib is not expected to prove.  So a semantic proof there would be
 conditional on a large-cardinal hypothesis, or a syntactic proof is needed.
+
+## Finding 6: the bound φβγ < ε(𝕀_N) in Def. 3.31.2 is too small for §5
+
+Lemma 5.1 starts from g0 = {Λ0 ↦ 𝕀_N·3}, and Lemmas 5.7, 5.8.3, 5.12 use ψ^h with
+h = h_b(g;a), b < s(g).  For g = g0 the value h(b) contains θ̃_{Λ0-b}(𝕀·2+a), and Λ0 - b = Λ0
+since Λ0 is additively principal.  For infinite d, θ̃_d(ξ) (ξ ≥ 2) is an ε-number above 𝕀
+(`above_eps` in `Fix/Transfinite.lean`), so h(b) ≥ ε(𝕀_N), while Def. 3.31.2 admits φβγ only
+below ε(𝕀_N) and 3.31.6 requires fld(h) ⊂ OT(𝕀_N).  So ψ^h is not a term of OT(𝕀_N) as
+defined, contrary to Lemma 5.8.  Probably an oversight: elsewhere f is a map into Γ(𝕀_N), so
+the likely intention is to allow values of finite functions up to Γ(𝕀_N) while the arguments a
+of ψ stay below ε(𝕀_N).  Not checked: whether the rest of the paper goes through with that.
+
+Side remark: θ̃_{c+d} = θ̃_c ∘ θ̃_d fails at ξ = 1, as φ_1(Λ) = Λ for strongly critical Λ.
 
 ## Reconstruction choices (`-- RECON:` in `OT1.lean`)
 

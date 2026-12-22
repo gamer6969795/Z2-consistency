@@ -50,13 +50,14 @@ structure Sys (ι X : Type*) [AddMonoid ι] [Zero X] where
   θ : ι → On → On
   A : X → On
   θ_mono : ∀ d, StrictMono (θ d)
-  θ_comp : ∀ d e ζ, θ (d + e) (ζ + 1) = θ d (θ e (ζ + 1))
+  θ_comp : ∀ d e ζ, ζ ≠ 0 → θ (d + e) (ζ + 1) = θ d (θ e (ζ + 1))
   /-- θ_d(ζ+1) is an additive principal limit for d ≠ 0. -/
-  θ_princ : ∀ d ζ, d ≠ 0 → ∃ s : On, s ≠ 0 ∧ θ d (ζ + 1) = ω ^ s
+  θ_princ : ∀ d ζ, d ≠ 0 → ζ ≠ 0 → ∃ s : On, s ≠ 0 ∧ θ d (ζ + 1) = ω ^ s
   gaps : ∀ d d' : ι, d = d' ∨ (∃ e, e ≠ 0 ∧ d' = d + e) ∨ (∃ e, e ≠ 0 ∧ d = d' + e)
+  A_zero : A 0 = 0
   A_inj : Function.Injective A
   /-- The last term of a value A x is never of the form θ_d(ζ+1). -/
-  A_sep : ∀ x d ζ q, d ≠ 0 → A x ≠ θ d (ζ + 1) * (q + 1)
+  A_sep : ∀ x d ζ q, d ≠ 0 → ζ ≠ 0 → A x ≠ θ d (ζ + 1) * (q + 1)
 
 namespace Sys
 variable {ι X : Type*} [AddMonoid ι] [Zero X] (S : Sys ι X)
@@ -69,13 +70,20 @@ def Canon : X → List (ι × X) → Prop
   | _, [] => True
   | x, (d, y) :: r => d ≠ 0 ∧ y ≠ 0 ∧ S.θ d (S.Z y r + 1) ∣ S.A x ∧ Canon y r
 
-theorem θ_inj {d d' : ι} {ζ ζ' : On} (e : S.θ d (ζ + 1) = S.θ d' (ζ' + 1)) :
+theorem A_ne {y : X} (h : y ≠ 0) : S.A y ≠ 0 := fun e => h (S.A_inj (e.trans S.A_zero.symm))
+theorem Z_ne {y : X} (h : y ≠ 0) (r : List (ι × X)) : S.Z y r ≠ 0 := by
+  have := pos_iff_ne_zero.2 (S.A_ne h)
+  cases r with
+  | nil => exact this.ne'
+  | cons p r => exact (this.trans_le le_self_add).ne'
+
+theorem θ_inj {d d' : ι} {ζ ζ' : On} (h0 : ζ ≠ 0) (h0' : ζ' ≠ 0) (e : S.θ d (ζ + 1) = S.θ d' (ζ' + 1)) :
     d = d' ∧ ζ = ζ' := by
-  have key : ∀ {d k : ι} {ζ ζ' : On}, k ≠ 0 → S.θ d (ζ + 1) ≠ S.θ (d + k) (ζ' + 1) := by
-    intro d k ζ ζ' hk e
-    rw [S.θ_comp] at e
+  have key : ∀ {d k : ι} {ζ ζ' : On}, ζ' ≠ 0 → k ≠ 0 → S.θ d (ζ + 1) ≠ S.θ (d + k) (ζ' + 1) := by
+    intro d k ζ ζ' hz hk e
+    rw [S.θ_comp _ _ _ hz] at e
     have e2 := (S.θ_mono d).injective e
-    obtain ⟨s, hs, h⟩ := S.θ_princ k ζ' hk
+    obtain ⟨s, hs, h⟩ := S.θ_princ k ζ' hk hz
     have l : Order.IsSuccLimit (ω ^ s) := isSuccLimit_opow_left isSuccLimit_omega0 hs
     rw [← h, ← e2] at l
     exact Order.not_isSuccLimit_succ ζ (by simpa [Order.succ_eq_add_one] using l)
@@ -83,18 +91,18 @@ theorem θ_inj {d d' : ι} {ζ ζ' : On} (e : S.θ d (ζ + 1) = S.θ d' (ζ' + 1
   · refine ⟨rfl, ?_⟩
     have := (S.θ_mono d).injective e
     simpa using this
-  · exact absurd e (key hk)
-  · exact absurd e.symm (key hk)
+  · exact absurd e (key h0' hk)
+  · exact absurd e.symm (key h0 hk)
 
 theorem Z_inj : ∀ (r r' : List (ι × X)) (x x' : X), S.Canon x r → S.Canon x' r' →
     S.Z x r = S.Z x' r' → x = x' ∧ r = r' := by
   have sepcase : ∀ (x x' : X) (d : ι) (y : X) (r : List (ι × X)),
       S.Canon x' ((d, y) :: r) → S.Z x [] ≠ S.Z x' ((d, y) :: r) := by
     intro x x' d y r h e
-    obtain ⟨hd, -, ⟨q, hq⟩, -⟩ := h
+    obtain ⟨hd, hy, ⟨q, hq⟩, -⟩ := h
     simp only [Z] at e
     rw [hq] at e
-    exact S.A_sep x d (S.Z y r) q hd (by rw [e, mul_add, mul_one])
+    exact S.A_sep x d (S.Z y r) q hd (S.Z_ne hy r) (by rw [e, mul_add, mul_one])
   intro r
   induction r with
   | nil =>
@@ -109,18 +117,18 @@ theorem Z_inj : ∀ (r r' : List (ι × X)) (x x' : X), S.Canon x r → S.Canon 
     | nil => exact absurd e.symm (sepcase _ _ _ _ _ h)
     | cons p' r' =>
       obtain ⟨d', y'⟩ := p'
-      obtain ⟨hd, -, ⟨q, hq⟩, hr⟩ := h
-      obtain ⟨hd', -, ⟨q', hq'⟩, hr'⟩ := h'
+      obtain ⟨hd, hy, ⟨q, hq⟩, hr⟩ := h
+      obtain ⟨hd', hy', ⟨q', hq'⟩, hr'⟩ := h'
       simp only [Z] at e
-      obtain ⟨s, -, hs⟩ := S.θ_princ d (S.Z y r) hd
-      obtain ⟨s', -, hs'⟩ := S.θ_princ d' (S.Z y' r') hd'
+      obtain ⟨s, -, hs⟩ := S.θ_princ d (S.Z y r) hd (S.Z_ne hy r)
+      obtain ⟨s', -, hs'⟩ := S.θ_princ d' (S.Z y' r') hd' (S.Z_ne hy' r')
       have l : Last (S.A x + S.θ d (S.Z y r + 1)) s := ⟨q, by rw [hq, hs, mul_add, mul_one]⟩
       have l' : Last (S.A x + S.θ d (S.Z y r + 1)) s' :=
         ⟨q', by rw [e, hq', hs', mul_add, mul_one]⟩
       have hss := l.unique l'
       subst hss
       have hP : S.θ d (S.Z y r + 1) = S.θ d' (S.Z y' r' + 1) := by rw [hs, hs']
-      obtain ⟨rfl, hz⟩ := S.θ_inj hP
+      obtain ⟨rfl, hz⟩ := S.θ_inj (S.Z_ne hy r) (S.Z_ne hy' r') hP
       obtain ⟨rfl, rfl⟩ := ih r' y y' hr hr' hz
       refine ⟨S.A_inj ?_, rfl⟩
       rw [hq, hq', hs, ← mul_add_one, ← mul_add_one] at e

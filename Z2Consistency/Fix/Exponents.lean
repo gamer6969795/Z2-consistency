@@ -329,8 +329,8 @@ noncomputable def sys (lam : On) (hl : Order.IsSuccLimit lam) : Sys ℕ (Ex lam)
   θ := th lam
   A x := V lam false x.1
   θ_mono := th_mono hl
-  θ_comp d e ζ := by simp only [th, Function.iterate_add_apply]
-  θ_princ d ζ hd := by
+  θ_comp d e ζ _ := by simp only [th, Function.iterate_add_apply]
+  θ_princ d ζ hd _ := by
     obtain ⟨d, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hd
     obtain ⟨u, hu, h, -⟩ := th_succ_form hl d ζ
     exact ⟨lam * u, mul_ne_zero hl.bot_lt.ne' hu, h⟩
@@ -339,8 +339,9 @@ noncomputable def sys (lam : On) (hl : Order.IsSuccLimit lam) : Sys ℕ (Ex lam)
     · exact Or.inr (Or.inl ⟨d' - d, by omega, by omega⟩)
     · exact Or.inl h
     · exact Or.inr (Or.inr ⟨d - d', by omega, by omega⟩)
+  A_zero := rfl
   A_inj x y e := Subtype.ext (V_inj hl false x.2 y.2 e)
-  A_sep x d ζ q hd := by
+  A_sep x d ζ q hd _ := by
     obtain ⟨d, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hd
     exact A_sep hl d x.1 x.2 ζ q
 
