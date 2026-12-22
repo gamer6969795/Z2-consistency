@@ -106,8 +106,8 @@ Consequences for the text as written (N = 1 is enough):
 * Lemma 6.3 (f <_lx g ⇒ o(f) < o(g)) is false for every o into a partial order
   (`lemma63_false`).  With Arai's o (Def. 6.1), H < F and G < H hold and F < G fails.
 * Lemma 3.37 is false: Def. 3.35.5(e) compares ψ^f_π(a) and ψ^g_π(a) by <_lx, so
-  ψ^G_π(a) < ψ^H_π(a) < ψ^F_π(a) < ψ^G_π(a).  The executable `OT1.isOT` accepts the three
-  terms and `OT1.lt` returns this cycle (`lake exe lxsweep`).  This part is computed by the
+  ψ^G_π(a) < ψ^H_π(a) < ψ^F_π(a) < ψ^G_π(a).  With `repair25 = false`, `OT1.isOT` accepts the
+  three terms and `OT1.lt` returns this cycle.  This part is computed by the
   `partial` reconstruction, not kernel-checked; the cycle of functions is.
 * Cor. 7.39 (well-foundedness) runs an induction along <_lx, justified by Lemma 6.3; that
   step does not go through as written.
@@ -118,12 +118,35 @@ Def. 3.25.1 tests tl(μ) ≤ θ̃_d(f(c+d)) for each c+d ∈ supp(f) separately 
 the later values add to f(c+d).  (Hand argument from the paper's lemmas, not formalised.)
 The same happens with 2-point supports having a gap ({0,2} against {0,1}).
 
-Candidate repair (tested, NOT proved): compare by o(f) of Def. 6.1 — with the digits a_i kept
-in a_Λ, which Def. 6.1.1 drops, making o({1↦1}) = o({1↦2}) — and call f irreducible when
-dropping the last monomial of any value lowers o(f).  On the sample pool: no cycles, and all
-8347 sampled steps of Def. 3.31.6 decrease o.  Two local fixes of the test in Def. 3.25
-(`lxR`, `lxS`) still have cycles.  A real repair must also re-prove Prop. 3.26 / 3.27 for the
-new order.
+### Repair (`Z2Consistency/Fix/`, `repair25` in `OT1.lean`)
+
+* **Order:** f < g iff o(f) < o(g), o as in Def. 6.1 with the digits a_i kept in a_Λ (Def. 6.1.1
+  as printed drops them, making o({1↦1}) = o({1↦2})).  Lemma 6.3 then holds by definition.
+* **Irreducibility:** ω·a_Λ(f(c_i)) must be a multiple of the following term
+  θ̃_{c_{i+1}-c_i}(o(f;c_{i+1})+1), i.e. no part of a value is absorbed (`Sys.Canon`).
+  Stronger than Def. 3.24 on the test pools.
+
+Proved, standard axioms only:
+* `Fix/Order.lean`, `Sys.Z_inj`: o is injective on canonical functions, so the order is linear
+  (`LinearOrder S.CF`) and well-founded (`CF_wf`).  Stated for abstract θ̃, A with 6 axioms.
+* `Fix/Exponents.lean`, `sys`: a real instance with ordinals: Λ = ω^λ (λ limit), exponents
+  < ε_{Λ+1}, arbitrary digits < Λ, supports ⊂ ω.
+* `Fix/Step.lean`, `CF_step_lt`: **Lemma 6.2** for that instance: each step of Def. 3.31.6
+  lowers f.
+
+Tested only: with `repair25 = true` the full order of `OT1.lt` had no failures of totality,
+asymmetry or transitivity on 133 function-rich terms; with `repair25 = false` the same test
+finds 153 transitivity failures (144 terms).  Run `lake exe lxsweep terms` for each setting
+(it is a compile-time constant; the default is `true`).
+
+NOT done:
+* the instance for transfinite supports and exponents using θ̃_b, b ≥ ω (needs φ_b, b > 0);
+  the abstract theorem covers it once the 6 axioms are checked, `Step.lean` does not yet;
+* Lemma 3.37 for terms with finite functions (only the comparison of the functions is proved);
+* re-proving Props. 3.26/3.27 (the set-theoretic meaning of the order);
+* checking that the functions built in the cut-elimination part (§5) stay canonical.
+
+Two purely local fixes of the test in Def. 3.25 (`lxR`, `lxS` in `LxSweep.lean`) still have cycles.
 
 `lemma337_F0` is unaffected: F₀ has f = ∅ only.  Earlier random tests of `OT1.lt` missed
 this because the generated pools contain no such functions.

@@ -117,7 +117,7 @@ def pool (k : Nat) : List Fn := Id.run do
   let mut out := []
   for a in o do for b in o do for c in (if k == 3 then o.take 9 else [none]) do
     let f : Fn := [(zero,a),(num 1,b),(num 2,c)].filterMap fun (x,v) => v.map (x, ·)
-    if irreducible f then out := f :: out
+    if irreducibleW f then out := f :: out
   return out
 
 def report (name : String) (r : Fn → Fn → Bool) (fs : Array Fn) : IO Unit := do
@@ -134,7 +134,37 @@ def report (name : String) (r : Fn → Fn → Bool) (fs : Array Fn) : IO Unit :=
       for k in [0:n] do if i < j && i < k && M[j]![k]! && M[k]![i]! then cyc := cyc+1
   IO.println s!"{name}: n={n} incomparable={tot} both={both} 3-cycles={cyc} pairs violating Lemma 6.3={o63}"
 
-def main (_ : List String) : IO Unit := do
+/-- Full term order on function-rich pools of OT(𝕀_1) terms. -/
+def termTest (name : String) (n : Nat) : IO Unit := do
+  let S := dag 1 zero
+  let small := (vals.take 9)
+  let mut fns : List Fn := []
+  for a in none :: vals.map some do for b in none :: small.map some do for c in none :: (small.take 4).map some do
+    fns := ([(zero,a),(num 1,b),(num 2,c)].filterMap fun (x,v) => v.map (x, ·)) :: fns
+  let p0 := psi S [(num 2, num 4)] IN
+  let q0 := psi S [(num 2, P n1)] (plus IN n1)
+  let mids := [psi p0 [(n1, P (num 3))] (plus IN n1), psi p0 [(n1, P (num 3)), (num 2, num 2)] (plus IN n1),
+               psi q0 [(n1, P (P n1))] (plus IN (num 2)), p0, q0]
+  let mut cand : List Term := [Omega, S, IN, psiI IN zero, dag 1 (psiI IN zero)] ++ mids
+  for m in mids do for f in fns do for a in [plus IN (num 2), plus IN (num 3)] do cand := psi m f a :: cand
+  let good := (cand.filter isOT).eraseDups.toArray
+  -- deterministic thinning
+  let k := max 1 (good.size / n)
+  let ts := (Array.range good.size).filterMap fun i => if i % k == 0 then some good[i]! else none
+  let N := ts.size
+  let M := ts.map fun x => ts.map fun y => lt x y
+  let mut nt := 0; let mut as := 0; let mut tr := 0
+  for i in [0:N] do for j in [0:N] do
+    if i < j then
+      if !M[i]![j]! && !M[j]![i]! then nt := nt+1
+      if M[i]![j]! && M[j]![i]! then as := as+1
+    if M[i]![j]! then for l in [0:N] do if M[j]![l]! && !M[i]![l]! then tr := tr+1
+  IO.println s!"{name}: accepted {good.size} of {cand.length}, tested {N}: not total {nt}, not asymmetric {as}, not transitive {tr}"
+
+def main (_args : List String) : IO Unit := do
+  if _args.contains "terms" then
+    termTest s!"TERMS, repair25={repair25}" 120
+    return
   let F : Fn := [(zero, P (plus (P (num 2)) (P (num 2)))), (n1, P (num 2)), (num 2, n1)]
   let H : Fn := [(zero, P (plus (P (num 2)) (P (num 2)))), (n1, plus (P (num 2)) n1)]
   let G : Fn := [(zero, plus (P (plus (P (num 2)) (P (num 2)))) (P (plus (P (num 2)) n1)))]
@@ -148,7 +178,7 @@ def main (_ : List String) : IO Unit := do
   for k in [2,3] do
     let fs := (pool k).toArray
     let fs := if fs.size > 260 then fs.extract 0 260 else fs
-    report s!"supp≤{k} paper  " (lxLt zero) fs
+    report s!"supp≤{k} paper  " (lxLtW zero) fs
     report s!"supp≤{k} repair1" lxR fs
     report s!"supp≤{k} repair2" lxS fs
     report s!"supp≤{k} by o   " (fun f g => lt (oD f) (oD g)) fs
@@ -166,7 +196,7 @@ def main (_ : List String) : IO Unit := do
     let ir := fs.filter irredO
     report s!"supp≤{k} candidate (o-irreducible, by o)" (fun f g => lt (oD f) (oD g)) ir
     let sm := fs.filter fun f => f.length ≤ 2
-    if k == 3 then report "supp≤2 at any positions, paper" (lxLt zero) sm
+    if k == 3 then report "supp≤2 at any positions, paper" (lxLtW zero) sm
     let mut st := 0; let mut bad := 0; let mut badP := 0
     for g in fs do for (c, gc) in g do for d in [zero, n1] do
       if lt d c && !(g.any fun p => lt d p.1 && lt p.1 c) then
@@ -176,6 +206,6 @@ def main (_ : List String) : IO Unit := do
              && lt (fAt f d) (plus (fAt g d) (mulOmega (theta (sub c d) gc))) && ltC f c gc then
             st := st+1
             if !(lt (oD f) (oD g)) then bad := bad+1
-            if !(lxLt zero f g) then badP := badP+1
+            if !(lxLtW zero f g) then badP := badP+1
     IO.println s!"   o ties: {ties}; steps 3.31.6: {st}, not o-decreasing: {bad}, not <_lx-decreasing (paper): {badP}\n{tx}"
     IO.println s!"   repair2 vs o disagreements: {dis}\n{ex}" 

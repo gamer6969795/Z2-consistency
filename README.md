@@ -42,9 +42,14 @@ non-circular repair.
 (Def. 3.25) has a 3-cycle on irreducible functions reachable in the system
 (`Z2Consistency/LxCycle.lean`, kernel-checked). So Lemma 6.3, which the
 well-foundedness proof (Cor. 7.39) uses, is false as stated, and the order of
-Lemma 3.37 is not linear as written, already for N = 1. A repair is suggested by
-tests but not proved. This is a gap in the written proof; it does not show that the
+Lemma 3.37 is not linear as written, already for N = 1. This is a gap in the written proof; it does not show that the
 theorem |Z₂| = ψ_Ω(𝕀_ω) is false.
+
+**Repair of the third finding (`Z2Consistency/Fix/`):** comparing finite functions by the
+ordinal o(f) of Def. 6.1 (digits kept), with a stricter irreducibility, is proved to be a
+linear well-order, and each step of Def. 3.31.6 is proved to go down in it (Lemma 6.2), for
+finite supports in ω and exponents below ε_{Λ+1}. Not yet done: transfinite supports, the
+full Lemma 3.37 with finite functions, Props. 3.26/3.27, and the effect on §5.
 
 **Lemma 3.37 is formally verified for the core fragment F₀**
 (N = 1, empty finite functions, no Mostowski collapse), with the Finding 4

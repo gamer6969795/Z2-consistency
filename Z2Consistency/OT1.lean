@@ -77,6 +77,11 @@ def fldL (f : List (Term × Term)) : List Term := f.flatMap fun p => [p.1, p.2]
 /-- Switch for the candidate repair of Def. 3.34 (false = the paper as written). -/
 def repair34 : Bool := true
 
+/-- Switch for the repair of Defs. 3.24/3.25 (Finding 5): compare finite functions by
+    o(f) (Def. 6.1, digits kept) and use the matching irreducibility (Fix/Order.lean).
+    false = the paper as written. -/
+def repair25 : Bool := true
+
 /-! ## Memo table for the order
 
 The definition of `<` is a disjunction of the cases of Def. 3.35; a negative
@@ -513,8 +518,38 @@ partial def ltC (f : List (Term × Term)) (c ξ : Term) : Bool :=
         let d := sub e c
         (segments ξ).any fun μ => lt (fAt f c) μ && ltC f e (thetaNeg d (tl μ))
 
-/-- Irreducibility (Def. 3.24). -/
+/-- A = ω·a_Λ (Def. 6.1.1 with digits kept). -/
+partial def valA (ξ : Term) : Term :=
+  match groups ξ with
+  | none => zero
+  | some gs => mkSum (gs.flatMap fun (m, ts) =>
+      let v := thetaOP m.1 (valA m.2)
+      (comps (digitOf ts)).map fun t =>
+        let e := plus (expOf v) (expOf t)
+        omegaPow (if v == one then plus one e else e))
+/-- o(f) (Def. 6.1.2). -/
+partial def oFn (f : List (Term × Term)) : Term :=
+  let rec go : List (Term × Term) → Term
+    | [] => zero
+    | [(_, x)] => valA x
+    | (c, x) :: (c', x') :: r => plus (valA x) (theta (sub c' c) (plus (go ((c', x') :: r)) one))
+  if f.isEmpty then zero else go (if fAt f zero == zero then (zero, zero) :: f else f)
+/-- Repaired irreducibility: no value has an absorbed last component. -/
+partial def irredR (f : List (Term × Term)) : Bool :=
+  match f with
+  | (c, x) :: (c', x') :: r =>
+      let P := theta (sub c' c) (plus (oFnFrom ((c', x') :: r)) one)
+      (match (comps (valA x)).getLast? with | some t => le P t | none => true) && irredR ((c', x') :: r)
+  | _ => true
+partial def oFnFrom (f : List (Term × Term)) : Term :=
+  match f with
+  | [] => zero
+  | [(_, x)] => valA x
+  | (c, x) :: (c', x') :: r => plus (valA x) (theta (sub c' c) (plus (oFnFrom ((c', x') :: r)) one))
+
+/-- Irreducibility (Def. 3.24), or its repair. -/
 partial def irreducible (f : List (Term × Term)) : Bool :=
+  if repair25 then irredR f else
   if f.length ≤ 1 then true
   else
     let n := f.length
@@ -524,8 +559,20 @@ partial def irreducible (f : List (Term × Term)) : Bool :=
     let th := theta d fcd
     lt th (tl fc) && irreducible (f.take (n-2) ++ [(c, plus fc th)])
 
+/-- Irreducibility (Def. 3.24), as written. -/
+partial def irreducibleW (f : List (Term × Term)) : Bool :=
+  if f.length ≤ 1 then true
+  else
+    let n := f.length
+    let (c, fc) := f[n-2]!
+    let (cd, fcd) := f[n-1]!
+    let d := sub cd c
+    let th := theta d fcd
+    lt th (tl fc) && irreducibleW (f.take (n-2) ++ [(c, plus fc th)])
+
 /-- f <^b_lx g  (Def. 3.25). -/
 partial def lxLt (b : Term) (f g : List (Term × Term)) : Bool :=
+  if repair25 then lt (oFn f) (oFn g) else
   let args := (f.map (·.1) ++ g.map (·.1)).filter fun e => le b e
   let diff := args.filter fun e => !(fAt f e == fAt g e)
   match diff.foldl (fun acc e => match acc with
@@ -547,6 +594,30 @@ partial def lxLt (b : Term) (f g : List (Term × Term)) : Bool :=
         | some ν =>
             (g.filter fun p => lt c p.1).any fun (e, ge) =>
               lxLt e f g && le (tl ν) (theta (sub e c) ge)
+
+/-- f <^b_lx g  (Def. 3.25, as written, whatever `repair25` is). -/
+partial def lxLtW (b : Term) (f g : List (Term × Term)) : Bool :=
+  let args := (f.map (·.1) ++ g.map (·.1)).filter fun e => le b e
+  let diff := args.filter fun e => !(fAt f e == fAt g e)
+  match diff.foldl (fun acc e => match acc with
+                     | none => some e
+                     | some m => if lt e m then some e else some m) none with
+  | none => false
+  | some c =>
+      let fc := fAt f c
+      let gc := fAt g c
+      if lt fc gc then
+        match (segments gc).find? (fun μ => lt fc μ) with
+        | none => false
+        | some μ =>
+            (f.filter fun p => lt c p.1).all fun (e, fe) =>
+              !(le (tl μ) (theta (sub e c) fe)) || lxLtW e f g
+      else
+        match (segments fc).find? (fun ν => lt gc ν) with
+        | none => false
+        | some ν =>
+            (g.filter fun p => lt c p.1).any fun (e, ge) =>
+              lxLtW e f g && le (tl ν) (theta (sub e c) ge)
 
 end
 

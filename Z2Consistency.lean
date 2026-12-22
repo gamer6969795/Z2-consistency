@@ -23,3 +23,6 @@ import Z2Consistency.Sem.Veblen
 import Z2Consistency.Sem.Converse
 import Z2Consistency.Sem.Final
 import Z2Consistency.LxCycle
+import Z2Consistency.Fix.Order
+import Z2Consistency.Fix.Exponents
+import Z2Consistency.Fix.Step
