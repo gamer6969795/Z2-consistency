@@ -159,6 +159,40 @@ pairs**, and that needs transitivity:
 K-set/order lemma as a third component. The finished lemmas above are
 already stated in the "from the induction hypothesis" form that this needs.
 
+## Lemma 3.37 for F₀: the semantic route (`Z2Consistency/Sem/`)
+
+Terms are read as actual ordinals (Mathlib, `Ordinal.{1}`): Ω = ℵ₁, 𝕀 = the
+inaccessible `Cardinal.univ.{0,1}` (no new axioms), x^† = (max(ℵ₁,|x|))⁺, the
+hulls C_a(β) and ψ_Ω, ψ_𝕀, ψ_S as in Def. 3.8 with f = ∅.  One deliberate
+choice: the † clause of C_a(β) is applied only to 0 and cardinals > ℵ₁
+(`StC`), which makes † injective and gives the †-inversion lemma below.
+
+Proved (no `sorry`, standard axioms only):
+
+| File | Content |
+|---|---|
+| `Sem/Basic` | constants, regularity, 𝕀 inaccessible, † injective on `StC` |
+| `Sem/Hull` | C_a(β), ψ_Ω/ψ_𝕀/ψ_S, monotonicity of C in a and β |
+| `Sem/Bound` | \|C_a(β)\| ≤ max(\|β\|, ℵ₀) |
+| `Sem/Closure` | hulls bounded below regular cardinals, continuity, closure points; ψ_Ω(a) < Ω, ψ_𝕀(a) < 𝕀 (limit of †), Lemma 3.19 (ψ_S(a) < S) |
+| `Sem/Eval` | ⟦x⟧ for F₀ terms; St-terms denote cardinals < 𝕀; ψ-values strongly critical |
+| `Sem/KLemma` | forward K-lemma K_δ(x) < a ⇒ ⟦x⟧ ∈ C_⟦a⟧(⟦δ⟧); soundness of 5(a), 5(b) |
+| `Sem/Inversion` | †-inversion; Prop. 3.20 (T < ψ_{T†}(b)); soundness of cases 2, 3, 4, 5(a–d), 7 and the whole `ltSC` dispatcher |
+| `Sem/Lemma337Sem` | **Lemma 3.37 for F₀ from soundness**: `lemma337_of_sound` |
+
+These lemmas are currently stated relative to two hypotheses:
+`Sound` (x < y ⇒ ⟦x⟧ < ⟦y⟧ for valid terms) and, for 5(c)/(d), `ConvK`
+(⟦x⟧ ∈ C_⟦a⟧(⟦δ⟧) ⇒ ¬ a ≤ K_δ(x)).  Each use is on strictly smaller pairs, so
+the final step is a strong induction on size.  Clause 7's second disjunct is
+semantically vacuous (it is never satisfied by valid terms).
+
+Remaining for F₀:
+1. Veblen / sum layer (`ltAP`, `lt`): ⟦φβγ⟧ = φ(⟦β⟧,⟦γ⟧) comparisons for
+   normal forms, Cantor-normal-form sums.
+2. Converse K-lemma `ConvK`: generation inversion for +, φ, ψ (needs
+   injectivity of ψ, from soundness at smaller size).
+3. Re-index `Sound`/`ConvK` by size and close the joint strong induction.
+
 ## What remains
 
 1. **Lemma 3.37 for F₀**: trichotomy and transitivity (see above). Then

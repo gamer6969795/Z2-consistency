@@ -273,4 +273,72 @@ theorem sound_case5 (HS : Sound) (HC : ConvK) {β α : T} (hβ : isOT β = true)
 
 #print axioms sound_case5
 
+/-! ### The ltSC dispatcher -/
+
+open Z2Consistency.Core in
+theorem sc_lt_II (HS : Sound) {x : T} (hx : isOT x = true) (hsc : isSC x = true) (hI : x ≠ T.I) :
+    ev x < II := by
+  cases x with
+  | zero | add _ _ | phi _ _ => simp [isSC] at hsc
+  | Om => exact Om_lt_II
+  | I => exact absurd rfl hI
+  | dag t => exact dg_lt_II (ev_stOrZero t (isOT_dag hx).2).2
+  | psi p b =>
+    have h1 := (psi_facts HS hx).1
+    rcases (isOT_psi hx).2 with rfl | rfl | ⟨s, rfl, -, hss⟩
+    · exact h1.trans Om_lt_II
+    · exact h1
+    · exact h1.trans (dg_lt_II (ev_stOrZero s hss).2)
+
+open Z2Consistency.Core in
+/-- Ω is below every valid SC term other than Ω, 𝕀 and ψ_Ω(·). -/
+theorem Om_lt_sc (HS : Sound) {x : T} (hx : isOT x = true) (hsc : isSC x = true)
+    (hO : x ≠ T.Om) (hpO : ∀ b, x ≠ T.psi T.Om b) : Om < ev x := by
+  cases x with
+  | zero | add _ _ | phi _ _ => simp [isSC] at hsc
+  | Om => exact absurd rfl hO
+  | I => exact Om_lt_II
+  | dag t => exact Om_lt_dg _
+  | psi p b =>
+    have hf := psi_facts HS hx
+    rcases (isOT_psi hx).2 with rfl | rfl | ⟨s, rfl, -, hss⟩
+    · exact absurd rfl (hpO b)
+    · exact hf.2 _ (hull_om _ _) Om_lt_II
+    · exact hf.2 _ (hull_om _ _) (Om_lt_dg _)
+
+open Z2Consistency.Core in
+theorem sound_ltSC (HS : Sound) (HC : ConvK) {x y : T} (hx : isOT x = true) (hy : isOT y = true)
+    (hxs : isSC x = true) (hys : isSC y = true) (h : ltSC x y = true) : ev x < ev y := by
+  rw [ltSC.eq_def] at h
+  by_cases hxy : x = y
+  · simp [hxy] at h
+  simp only [hxy, if_false] at h
+  by_cases hyI : y = T.I
+  · subst hyI; exact sc_lt_II HS hx hxs hxy
+  simp only [hyI, if_false] at h
+  by_cases hxI : x = T.I
+  · simp [hxI] at h
+  simp only [hxI, if_false] at h
+  have five := fun (h' : case5 x y = true) => sound_case5 HS HC hx hy h'
+  split at h
+  · exact five h
+  · rename_i b hne
+    have := (psi_facts HS hx).1
+    show psiOm (ev b) < ev y
+    by_cases hyO : y = T.Om
+    · subst hyO; exact this
+    · exact this.trans (Om_lt_sc HS hy hys hyO (fun c hc => hne c hc))
+  · simp at h
+  · exact Om_lt_sc HS hy hys (Ne.symm hxy) (fun c hc => by subst hc; simp_all)
+  · simp at h
+  · simp only [Bool.or_eq_true] at h
+    rcases h with (((h | h) | h) | h) | h
+    · exact sound_case2 HS hx hy h
+    · exact sound_case3 HS hx hy h
+    · exact sound_case4 HS hx hy h
+    · exact five h
+    · exact sound_case7 HS hx hy h
+
+#print axioms sound_ltSC
+
 end Z2Consistency.Sem
