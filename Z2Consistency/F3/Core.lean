@@ -351,6 +351,10 @@ def isOT (x : T) : Bool :=
     let b := un r S x
     decide (wd r = zero) && isChain r && isOT r && isOT b
       && decide (wd b = zero) && lt S b && cok S b && Klt r b (p0 r) && decide (cx r S b = x)
+      && (match x with                                              -- components (OT is closed, 3.33)
+          | dag t => isOT t
+          | psi p n a => isOT p && isOT n && isOT a
+          | _ => true)
   else match x with
   | zero | Om | I => true
   | Ib _ => false
