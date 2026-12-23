@@ -7,12 +7,14 @@
 | Executable OT(𝕀_1) (core + one level of Mostowski collapse) | `Z2Consistency/OT1.lean` |
 | Randomised order tests | `Z2Consistency/OT1Test.lean`, run `lake exe ot1test [poolSize] [seed]` |
 | Total implementation vs `OT1` (nested collapses, multi-point functions) | `lake exe f2diff [poolSize]`: 0 order differences |
+| Total implementation vs `OT1` with one level of collapse | `lake exe f3diff [poolSize]`: 0 order differences |
 | Core (no collapse): 6 pools × 1,500 terms | **0 violations** |
 | With collapse, Def. 3.34 as written: pool of 300, seed 1 | **15,941 violations** (all involve collapsed terms) |
 | With collapse, candidate repair of Def. 3.34: seeds 1–5 | **0 violations** (see table below) |
 | Lemma 3.37, fragments F₀, F₀⁺ | **Proved** (`Sem/`, `F1/`) |
 | Lemma 3.37, collapse-free OT(𝕀_1) with nested collapses, repaired order | **Proved from the hypothesis `LC`** (`F2/`) |
-| Lemma 3.37 with Mostowski collapse, or N > 1 | Not proved |
+| Lemma 3.37, OT(𝕀_1) with one level of Mostowski collapse, repaired order | **Proved from the hypothesis `LC`** (`F3/`) |
+| Lemma 3.37 with iterated collapse (SSt^M), or N > 1 | Not proved |
 
 ## Finding 1: Lemma 3.37 is stated without proof
 
@@ -170,7 +172,42 @@ form excluded); 1,669 were accepted by F2 only, 1,661 of them because of the ste
 
 No new error in the paper was found in this part.
 
-Next: the Mostowski collapse with the repaired Def. 3.34 (Finding 3).
+## Lemma 3.37 with one level of Mostowski collapse (`Z2Consistency/F3/`)
+
+The terms of `F2/` plus β[ρ/S] (`coll ρ β`, Defs. 3.31.8–9 and 3.33): ρ ∈ Ψ uncollapsed with ρ ≺ S,
+β strongly critical and uncollapsed, S < β, K_ρ(β) < p₀(ρ).  Collapsed terms may occur inside
+other terms.  Not included: iterated collapse (S ∈ SSt^M: ρ or β in a world above S), N > 1.
+
+**Proved** (`F3/Inj.lean`, axioms `propext`, `Classical.choice`, `Quot.sound`):
+`lemma337_F3 : LC → …` (decidable strict linear order, embedded into the ordinals) and `F3_wf`
+(well-founded via the ordinals; not Arai's proof).  `LC` is the hypothesis of `F2/`, unchanged.
+
+**How it works.**
+* *Syntax* (`F3/Core.lean`).  β[ρ/S] is written out by Def. 3.33.  Its *world* `wd` is ρ; `un` undoes
+  the collapse and makes terms smaller, so the order still terminates by recursion on size.
+* *Order* (repair of Def. 3.34, Finding 3).  Same world: compare the uncollapsed terms.  Different
+  worlds: compare the ρ's.  World ρ against an uncollapsed γ: compare ρ with γ.
+* *Meaning.*  ⟦β[ρ/S]⟧ is the image of ⟦β⟧ under the collapse of the hull M_ρ, realised as a strictly
+  increasing map into (ρ, ρ⁺) that fixes ordinals below ρ, sends S to ρ, and commutes with + and φ
+  (`Sem/CollMap.lean`: `Col.fn`, `Col.mono`, `Col.inj`).
+* *Main steps.*  `col_cx`: on terms in M_ρ, writing out Def. 3.33 computes this map.  `psi_inv`: a
+  ψ-value in a hull has its components in the hull.  `klt_hull`, `ki_hull`: the K-lemma, for δ that
+  do not separate a ρ from ρ⁺ (`TD`; true of every δ at which the definitions take K-sets).
+  `ltSC_iff`: the order by worlds is exact.  `tr_inj`: distinct valid terms have distinct codes.
+
+**Choices**, in addition to those of `F2/`: membership of a collapsed term also asks that its
+written-out components are valid terms (the test below did not find a reference term lost by this), and that uncollapsing
+returns β.  That nothing of `OT1.isOT` is lost is TESTED, not proved.
+
+**Test** (`lake exe f3diff 90`, seeds 1–3; 146 collapsed terms, 40 more with a collapsed subterm): 0 of
+270 reference terms rejected, 0 code differences, 0 order differences on all pairs, 0 trichotomy
+failures.  Of 5,230 random candidates with a collapse, none was accepted by the reference only
+(Finding 4 forms excluded); 430 were accepted by F3 only, all of the form ψ^g_π with π ∈ Ψ, where
+F3 asks only for o(g) < o(f) and does not impose (11).
+
+No new error in the paper was found in this part.
+
+Next: iterated collapse (SSt^M), or N > 1.
 
 ## Finding 5: `<_lx` (Def. 3.25) is cyclic; Lemma 6.3 is false and Lemma 3.37 fails as written
 
@@ -250,7 +287,7 @@ this because the generated pools contain no such functions.
 Note on the semantic route beyond F₀: ψ^f with f ≠ ∅ needs shrewd cardinals (Lemma 3.18),
 whose existence Lean + Mathlib is not expected to prove.  So a semantic proof there would be
 conditional on a large-cardinal hypothesis, or a syntactic proof is needed.
-(Done conditionally for collapse-free OT(𝕀_1): see `F2/` above.)
+(Done conditionally for OT(𝕀_1) with at most one level of collapse: see `F2/`, `F3/` above.)
 
 ## Finding 6: the bound φβγ < ε(𝕀_N) in Def. 3.31.2 is too small for §5
 
@@ -409,7 +446,7 @@ Semantic choices (none affects the syntactic order):
 
 ## What remains
 
-1. Lemma 3.37 with the Mostowski collapse and the repaired Def. 3.34 (S ∈ SSt first, then SSt^M).
+1. Lemma 3.37 with iterated Mostowski collapse (S ∈ SSt^M).
 2. N > 1.
 3. Formalise that Arai's step conditions in 3.31.6 imply o(g) < o(f) for `code` (from `lemma62`),
    and that weakly compact cardinals have DSR.

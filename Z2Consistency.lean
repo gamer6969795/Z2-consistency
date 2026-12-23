@@ -36,3 +36,7 @@ import Z2Consistency.F2.Core
 import Z2Consistency.F2.Fun
 import Z2Consistency.F2.Sem.Final
 import Z2Consistency.F2.Inj
+import Z2Consistency.F3.Core
+import Z2Consistency.F3.Fun
+import Z2Consistency.F3.Sem.Final
+import Z2Consistency.F3.Inj
