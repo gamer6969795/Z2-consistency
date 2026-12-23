@@ -119,12 +119,6 @@ theorem closed_of_hullpt {a κ : O} {c : Cardinal.{1}} (hc : ℵ₀ < c) (hκ : 
   · rw [Hull_eq]; exact .add (.base hu) (.base hv)
   · rw [Hull_eq]; exact .phi (.base hu) (.base hv)
 
-theorem _root_.Z2Consistency.F2.Sem.Reg.radd {κ u v : O} (h : Reg κ) (hu : u < κ) (hv : v < κ) : u + v < κ := by
-  obtain ⟨c, -, h2, rfl⟩ := h; exact add_lt_ord h2 hu hv
-theorem _root_.Z2Consistency.F2.Sem.Reg.rveb {κ u v : O} (h : Reg κ) (hu : u < κ) (hv : v < κ) : veblen u v < κ := by
-  obtain ⟨c, -, h2, rfl⟩ := h; exact veblen_lt_ord h2 hu hv
-theorem _root_.Z2Consistency.F2.Sem.Reg.rprin {κ : O} (h : Reg κ) : IsPrincipal (· + ·) κ := fun _ _ hu hv => h.radd hu hv
-
 /-! ### Shapes of valid terms -/
 
 theorem isOT_add {x y : T} (h : isOT (.add x y) = true) :
