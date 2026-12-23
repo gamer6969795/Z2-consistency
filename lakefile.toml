@@ -34,3 +34,7 @@ root = "Z2Consistency.F2.DiffTest"
 [[lean_exe]]
 name = "f3diff"
 root = "Z2Consistency.F3.DiffTest"
+
+[[lean_exe]]
+name = "f4diff"
+root = "Z2Consistency.F4.DiffTest"
