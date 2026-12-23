@@ -8,13 +8,14 @@
 | Randomised order tests | `Z2Consistency/OT1Test.lean`, run `lake exe ot1test [poolSize] [seed]` |
 | Total implementation vs `OT1` (nested collapses, multi-point functions) | `lake exe f2diff [poolSize]`: 0 order differences |
 | Total implementation vs `OT1` with one level of collapse | `lake exe f3diff [poolSize]`: 0 order differences |
+| Total implementation, all N, iterated collapse: vs `OT1` where it applies, linearity for N ≤ 3 | `lake exe f4diff [poolSize]`: 0 failures |
 | Core (no collapse): 6 pools × 1,500 terms | **0 violations** |
 | With collapse, Def. 3.34 as written: pool of 300, seed 1 | **15,941 violations** (all involve collapsed terms) |
 | With collapse, candidate repair of Def. 3.34: seeds 1–5 | **0 violations** (see table below) |
 | Lemma 3.37, fragments F₀, F₀⁺ | **Proved** (`Sem/`, `F1/`) |
 | Lemma 3.37, collapse-free OT(𝕀_1) with nested collapses, repaired order | **Proved from the hypothesis `LC`** (`F2/`) |
 | Lemma 3.37, OT(𝕀_1) with one level of Mostowski collapse, repaired order | **Proved from the hypothesis `LC`** (`F3/`) |
-| Lemma 3.37 with iterated collapse (SSt^M), or N > 1 | Not proved |
+| **Lemma 3.37, OT(𝕀_N) for all N, iterated collapse, repaired definitions** | **Proved from the hypothesis `LC`** (`F4/`) |
 
 ## Finding 1: Lemma 3.37 is stated without proof
 
@@ -207,7 +208,59 @@ F3 asks only for o(g) < o(f) and does not impose (11).
 
 No new error in the paper was found in this part.
 
-Next: iterated collapse (SSt^M), or N > 1.
+Superseded by `F4/`.
+
+## Lemma 3.37 for all N with iterated collapse (`Z2Consistency/F4/`)
+
+**Proved** (`F4/Inj.lean`, axioms `propext`, `Classical.choice`, `Quot.sound`):
+`lemma337 : LC → ∀ N, IsStrictTotalOrder (OTN N) (<)`, with decidable `<`, `=` and membership;
+`lemma337_F4` (the same for all N at once, with the embedding into the ordinals); `OTN_wf`
+(well-founded via the ordinals; not Arai's proof).
+
+`OTN N`: terms 0, Ω, 𝕀, +, φ, x^{†i} (i ≤ N, side conditions of 3.31.1, 4–7), ψ^f_π(a) with any
+finite f, and β[ρ/S], ρ ≺ S < β ∈ M_ρ, β possibly collapsed itself.
+
+**The hypothesis `LC`** (`F4/Sem/Basic.lean`).  `StL 0`: regular > Ω; `StL (i+1) κ`: diagonal stationary
+reflection of κ onto `StL i`.  `LC`: every `StL i` is unbounded below 𝕀.  It is stated for all i, so
+for a fixed N it asks more than needed.  It should follow from "totally indescribable cardinals are
+unbounded below 𝕀"; this is an argument on paper, not formalised.  `LC` of `F2/`, `F3/` is a
+different, weaker statement.
+
+**How it works**, beyond `F3/`.
+* *Levels.*  x^{†i} is the least element of `StL i` above x.  ψ-values below an (i+1)-stable are of level i
+  exactly, so the value determines the level (`NF_inj`).  The †-clauses 3.35.2–4 compare levels first.
+* *Iterated collapse.*  β[ρ/S] is always written with ρ uncollapsed, and `un` removes one collapse; the
+  recursion is that of `F3/`.  (γ[τ/T])[ρ/S] is what the paper writes with ρ, T in the world of a collapse.
+* *Shapes.*  Hulls generate a collapsed value from its shape and components (`Sh`).  `Sh_val`: shape and
+  components determine the value; `Sh_comp`: the converse; `shape`: syntax computes the shape.
+
+**Differences from the paper's text.**
+* Repairs: Def. 3.34 (Finding 3), 3.31.3–4 (Finding 4), order of functions by o(f) (Finding 5),
+  Def. 3.33 (Findings 7, 8).
+* 3.31.6 asks only o(g) < o(f), and (11) is not imposed, so more terms are admitted; a linear order
+  passes to subsets.  That Arai's step conditions imply o(g) < o(f) on terms is not formalised.
+* For N ≥ 2 and for iterated collapse there is no independent implementation to compare with.
+
+**Test** (`lake exe f4diff 90`, seeds 1–3).  Against `OT1` (N = 1, one collapse): 0 of 270 terms rejected,
+0 code differences, 0 order differences; of 5,230 candidates none accepted by the reference only, 431 by F4
+only, all ψ^g_π with π ∈ Ψ.  Without reference, N ≤ 3: 3 pools of 360 terms (934 with †2 or †3, 19 iterated
+collapses, 6 terms as in Finding 7): order linear on each pool.
+
+## Finding 7: Def. 3.33 has no clause for T^{†j}[ρ/S] with T < S < T^{†j} (N ≥ 2)
+
+Read through a text extraction of the PDF, not the PDF itself: check before relying on it.
+
+Let S = 0^{†1}, ρ = ψ_S(0).  Then S < 0^{†2} and K(0^{†2}) = ∅, so 0^{†2} ∈ M_ρ and 3.31.9 admits
+0^{†2}[ρ/S].  Clause 1 needs α < S, clause 2 treats S^{†i⃗} with i⃗ ≤ i+1 only, clause 7 needs a base
+above S.  Commuting with † would give 0^{†2} again, which is not in (ρ, ρ⁺).  Repair: a new constant
+with components ρ and T (`dc j ρ T`).  It needs no other change.  `F4/Examples.lean` checks the example.
+
+## Finding 8: for ρ in the world of a collapse, Def. 3.33 is not order preserving
+
+Same caveat.  Let τ = ψ_{0^†}(1), T = 0^{††}[τ/0^†], ρ = ψ_{0^{††}}(0)[τ/0^†] ≺ T.  Then 𝕀, 𝕀[τ] ∈ M_ρ and
+T < 𝕀[τ] < 𝕀.  Clause 2: 𝕀[ρ/T] = 𝕀[ρ].  Clauses 5 and 1: 𝕀[τ][ρ/T] = 𝕀[τ[ρ/T]] = 𝕀[τ], as τ < T.  But
+𝕀[ρ] < 𝕀[τ], so the collapse reverses the order, against Lemma 3.42.  Repair: for such ρ, T only collapse β in the
+same world, i.e. β = γ[τ/S]; then β[ρ/T] = (γ[ρ₀/T₀])[τ/S].  `F4/Examples.lean` checks the inequalities.
 
 ## Finding 5: `<_lx` (Def. 3.25) is cyclic; Lemma 6.3 is false and Lemma 3.37 fails as written
 
@@ -320,7 +373,7 @@ Side remark: θ̃_{c+d} = θ̃_c ∘ θ̃_d fails at ξ = 1, as φ_1(Λ) = Λ fo
    inverting Def. 3.33 syntactically. The candidates for ρ are read off the
    markers 𝕀_N[ρ] and S^{†⃗i}[ρ/S], and a candidate is kept only if
    collapsing it again reproduces the term.
-6. **One level of collapse only** (S ∈ SSt, not SSt^M).
+6. **One level of collapse only** (S ∈ SSt, not SSt^M); for the iterated case see `F4/`.
 7. **θ̃ normal form.** 𝕀^ζ with ζ a fixed point is written θ̃_{ω^β}(η) only
    when ζ = φ_β(𝕀·η) exactly; other values (e.g. ε_{𝕀+1}) have no NF (6)
    and are rejected as finite-function values.
@@ -446,11 +499,11 @@ Semantic choices (none affects the syntactic order):
 
 ## What remains
 
-1. Lemma 3.37 with iterated Mostowski collapse (S ∈ SSt^M).
-2. N > 1.
+1. Check Findings 7 and 8 against the PDF.
+2. Lemma 3.42 and Props. 3.26/3.27 for the repaired definitions.
 3. Formalise that Arai's step conditions in 3.31.6 imply o(g) < o(f) for `code` (from `lemma62`),
-   and that weakly compact cardinals have DSR.
-4. Instantiate `NotationSystem` in `Skeleton.lean` with OT(𝕀_1).
+   and that totally indescribable cardinals satisfy every `StL i`.
+4. Instantiate `NotationSystem` in `Skeleton.lean` with OT(𝕀_N) (`F4.Sem.OTN`).
 
 Well-foundedness of OT(𝕀_N) is assumed in the paper's Thm. 1.1 ("We prove
 Theorem 1.1 assuming that the notation system OT(𝕀_N) is a well ordering"),

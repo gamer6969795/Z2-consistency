@@ -40,3 +40,8 @@ import Z2Consistency.F3.Core
 import Z2Consistency.F3.Fun
 import Z2Consistency.F3.Sem.Final
 import Z2Consistency.F3.Inj
+import Z2Consistency.F4.Core
+import Z2Consistency.F4.Fun
+import Z2Consistency.F4.Examples
+import Z2Consistency.F4.Sem.Final
+import Z2Consistency.F4.Inj
