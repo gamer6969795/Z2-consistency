@@ -399,7 +399,7 @@ family Q^σ contains an arbitrary σ from the resolvent class at T, and Def. 4.2
 * The case also treats only V = S.  For V > S in SSt_i the main induction hypothesis covers it.  For V ∈ SSt_j, j > i (N ≥ 3), the premise for f₁
   at V is missing.
 
-## Candidate repair of Findings 11 and 12: cap floors (on paper, not checked through §5)
+## Candidate repair of Findings 11 and 12: cap floors (fails, see the next section)
 
 Both gaps come from one choice: a (dom) quantifies over **all** caps of a new stable ordinal, while the rules use the caps they need.
 Proposal: the derivability relation carries, for each level j, a **floor** (F_j, x*_j, f*_j): a special function F_j, a point
@@ -430,6 +430,20 @@ First pass through the rest (by reading; details not written out):
   floor h^b(g₀; â) needs π = ψ_U^{g₀}(ν₀) and ρ'_U = ψ_π^{h^b(g₀;â)}(ν): 3.31.6 holds, as h^b(g₀; â)(b) = θ̃_{Λ₀−b}(𝕀·2+â) + 𝕀 < θ̃_{Λ₀−b}(𝕀·3).
 Still open: writing out Lemma 5.12 and Recapping 5.7 in full with floors, including the threshold conditions of the existence lemma; N ≥ 2, where
 stable ordinals of other levels lie between S and S^† (Lemma 5.18, Case 4 assumes there are none).
+
+### Cap floors fail at Recapping 5.7, Case 1.3.2 (checked on paper)
+
+Writing out Lemma 5.12 with floors works, provided Recapping can be used with floors.  Recapping cannot, for this reason.
+* In Case 1.3.2 the new inference reflects Γ (rk(Γ) < b) at S_m.  Its premise at a new T ∈ (S_m, rk(Γ)] is made from the old premises at T by recapping
+  T together with S_m.  The old premise ¬δ_ι must be moved from the cap ρ_T to σ, with rk(δ) = b₀ ≥ b.  That needs m(σ) ≥ h^{b'}(g_T; ·) for some
+  b' > b₀, a lowering of T's own cap.  So the new inference handles at T only caps of the form h^b(G; ·) and those above them (Lemma 4.35), never G
+  itself.  Caps ≥ F_j are not of this form: h^b(F_j; ·) is larger than F_j at b and 0 above b.
+* So after Recapping, at the same position T, the new inference at S_m needs lowered caps, while inferences at V < T with rk(∆) ≥ b (Case 1.2.2,
+  N ≥ 2), or the (dom) premises that Lemma 5.2 must transport, need unlowered ones.  For N = 1, Case 1.2.2 does not occur, but making the floor depend
+  on the position of T (lowered above S_m) breaks Lemma 5.2, Case 1: for S_m < U < T, U is above the largest successor stable in Q, not in Q[T].
+* Floors therefore do not repair Finding 11.  The obstacle is the same as in the paper: two pending inferences can require different caps at one
+  new stable ordinal, and (dom) offers one set of caps.  Every variant I tried (per-level floors, per-rule step-downs, position-dependent floors,
+  x* = s(F)) fails at one of Lemma 5.2, Case 1, Recapping 1.3.2 or 1.2.2.
 
 ## Findings 1–6 checked against the PDF
 
@@ -683,7 +697,7 @@ Semantic choices (none affects the syntactic order):
 OT(𝕀_N) and OT(𝕀_ω), and TI comes from `OTN_wf` under `LC`, for all N, with collapse.  Order of work:
 
 1. **Repair §5 on paper**: one definition of (dom), good extension and (rfl) for which Lemmas 5.2, 5.3 and 5.12 hold (Findings 11–13).
-   Candidate: cap floors (see below); still to be checked through Lemmas 5.18–5.24.
+   Candidate tried: cap floors (see below).  It fails at Recapping 5.7, Case 1.3.2.  No repair known.
    Until then the calculus of Def. 4.33 should not be formalised as written.
 2. Formalise that calculus, for all N at once, not a sequence of fragments.
 3. Embedding (4.17, 4.18), then cut-elimination and collapsing (4.22, 4.24, 5.5–5.28).
