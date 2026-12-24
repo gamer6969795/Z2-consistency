@@ -452,7 +452,20 @@ and σ ∈ H_{ρ'}(f) in (r4).  Def. 4.32 and Recapping 5.7 already allow non-le
 * Finding 11: the inference moved from U to T keeps its cap g, whatever cap (dom) gave T.  The ordinals exist in the example
   (`ρ''`, `σ''` in `Calc/Examples.lean`: ρ_T < σ'' < ρ'' < T).
 * Then the function of a (dom) cap is never used by a reflection, which may also remove Finding 12: Lemma 5.12 would lower the functions of
-  reflections, not of (dom) caps.  To check: the measure α(Q) of 5.12, Recapping 1.3.2, and Lemma 5.18, Case 2.2 (σ > ρ_Q(S) in Def. 5.16.2a).
+  reflections, not of (dom) caps.
+
+Worked through on paper (not written out in full):
+* Rule: own cap (ρ', g) above (Q(S))₀, with ρ' ∈ H_{γ_S+S}[Θ(Q) ∪ (Q(S))₀] (like a very good extension); at a new T the premises are over every
+  good extension Q[T] (any cap) plus an own cap at T.  Lemma 5.2, Case 3 then closes (Finding 11).
+* Lemma 5.18, Case 2.2: goes through.  ρ' ∈ H_{γ₁}[Θ_S(R)], σ is chosen by Lemma 5.8.1 below ρ', and ρ' does not change the inverses of Γ
+  (it lies above their caps).
+* Recapping with own caps: inside the premises nothing reflects at ρ', so Case 1.3 of 5.7 does not arise for ρ'.  But if ρ' is replaced by κ',
+  inner resolvent classes H_{ρ''}(…) grow to include σ'' ∈ (κ', ρ'), for which there are no premises.  Fix: keep ρ' (take λ = ρ' in 5.7), and let
+  the rule allow extra, unused guarded ordinals above the own cap.
+* **New obstruction, Lemma 5.12:** its induction measure is one function per stable ordinal, onΛ(g) of the cap of the largest i-stable.  With own
+  caps, each reflection at S has its own function, unrelated to the others; lowering one leaves the inner ones at s > b, and the height grows
+  (φ_{d_i}(a₀) ≥ a), so neither induction applies.  Possible way out: a Recapping that lowers **all** guarded ordinals at S with s > b at once.
+  Not checked.
 
 ## Findings 1–6 checked against the PDF
 
