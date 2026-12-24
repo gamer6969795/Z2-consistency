@@ -45,3 +45,5 @@ import Z2Consistency.F4.Fun
 import Z2Consistency.F4.Examples
 import Z2Consistency.F4.Sem.Final
 import Z2Consistency.F4.Inj
+import Z2Consistency.F4.StepArith
+import Z2Consistency.F4.Step

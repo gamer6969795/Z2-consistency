@@ -22,7 +22,7 @@ open Ordinal
 set_option linter.all false
 
 /-- Ordinals (universe 0). -/
-abbrev On := Ordinal.{0}
+abbrev On := Ordinal.{1}
 
 /-- `s` is the exponent of the last term of the Cantor normal form of v. -/
 def Last (v s : On) : Prop := ∃ q, v = ω ^ s * (q + 1)

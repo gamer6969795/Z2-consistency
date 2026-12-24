@@ -158,7 +158,7 @@ uncountable κ < c with "A_i ∩ κ stationary in κ for all i < κ" form a stat
 passes to the subset; that nothing of `OT1.isOT` is lost is TESTED, not proved):
 * 3.31.6: the step from f to g is only required to satisfy o(g) < o(f).  That Arai's step
   conditions imply this is Lemma 6.2, proved for ordinal functions in `Fix/General.lean`; the
-  link between that o and `code` on terms is not formalised.
+  link between that o and `code` on terms is proved for `F4` (`F4/Step.lean`), not separately here.
 * (13) is tested as K_π(fld g) < p₀ instead of K_α, which avoids deciding β < α before α is
   admitted (same circularity as Finding 4); K_π(p₀) < p₀ is not needed.
 * (11) and the digit condition of Def. 3.4.1 are not imposed.
@@ -238,7 +238,8 @@ different, weaker statement.
 * Repairs: Def. 3.34 (Finding 3), 3.31.3–4 (Finding 4), order of functions by o(f) (Finding 5),
   Def. 3.33 (Findings 7, 8).
 * 3.31.6 asks only o(g) < o(f), and (11) is not imposed, so more terms are admitted; a linear order
-  passes to subsets.  That Arai's step conditions imply o(g) < o(f) on terms is not formalised.
+  passes to subsets.  That Arai's step conditions on f, g imply o(g) < o(f) on terms is proved: `step_code_lt`
+  in `F4/Step.lean`, next section.
 * Finite functions must satisfy the strengthened irreducibility (Finding 5), so functions that are irreducible
   only in the sense of Def. 3.24 are not admitted.  In this respect `isF` is narrower than the paper.
 * For N ≥ 2 and for iterated collapse there is no independent implementation to compare with.
@@ -247,6 +248,17 @@ different, weaker statement.
 0 code differences, 0 order differences; of 5,230 candidates none accepted by the reference only, 431 by F4
 only, all ψ^g_π with π ∈ Ψ.  Without reference, N ≤ 3: 3 pools of 360 terms (934 with †2 or †3, 19 iterated
 collapses, 6 terms as in Finding 7): order linear on each pool.
+
+### The step of 3.31.6 on terms (`F4/StepArith.lean`, `F4/Step.lean`)
+
+`step_code_lt` (under `LC`): if g, f are finite functions on terms with valid codes, and g arises from f = m(π) by
+the step conditions of Def. 3.31.6 (d < c ∈ supp f, nothing in between, g_d ≤ f_d,
+g(d) < f(d) + θ̃_{c-d}(f(c))·ω, g <^c f(c)), then `lt (code g) (code f)`, which is what `isF` tests.
+* `nf x` is the base-𝕀 normal form (Def. 3.1) of the ordinal denoted by a value x; `vr` proves it exists.
+* `ev_code`: the term `code f` denotes o(f) of Def. 6.1.2, computed from these normal forms with Veblen functions.
+* `stepP_lt`: Lemma 6.2 for functions on ordinals with the step condition written as in the paper.
+* The condition is stated on the denoted ordinals (`StepP`), not as a decidable test on terms, and irreducibility
+  of g is not needed for this direction.  It is still a separate condition in `isF` (strengthened, Finding 5).
 
 ## Finding 7: Def. 3.33 has no clause for T^{†j}[ρ/S] with T < S < T^{†j} (N ≥ 2)
 
@@ -522,10 +534,9 @@ Semantic choices (none affects the syntactic order):
 
 ## What remains
 
-1. Arai's step conditions (3.31.6) imply o(g) < o(f) on terms: transfer `Fix/General.lean`, `lemma62`, to `F4`.
+1. The well-foundedness proof, §§6–7, with the repaired order.
 2. Lemma 3.42 and Props. 3.26/3.27 for the repaired definitions.
-3. Formalise that Arai's step conditions in 3.31.6 imply o(g) < o(f) for `code` (from `lemma62`),
-   and that totally indescribable cardinals satisfy every `StL i`.
+3. Totally indescribable cardinals satisfy every `StL i`.
 4. Instantiate `NotationSystem` in `Skeleton.lean` with OT(𝕀_N) (`F4.Sem.OTN`).
 
 Well-foundedness of OT(𝕀_N) is assumed in the paper's Thm. 1.1 ("We prove
