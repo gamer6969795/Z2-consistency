@@ -29,8 +29,13 @@ def ρT : FT := .psi T k (.add .I one)
 #guard [ρS, ρT].all fun x => isF x && inN 1 x
 #guard lt (o f) (o g) && lt (o k) (o f)
 
-/-! **Finding 12** (Lemma 5.12, Case 2).  b = T+1.  The new stable ordinal S < T carries the cap g with s(g) = L > b. -/
-#guard ltF (.add T one) L
+/-! **Finding 12** (Lemma 5.12, Case 2).  T = L is a limit stable ordinal in dom(Q), b = L.  S₀ = S is the largest successor
+    stable in dom(Q); a (dom) adds U = S^† ∈ (S₀, L), with the cap g₀ = {M ↦ 𝕀·3}, M = ψ_𝕀(1) > L playing Λ₀, s(g₀) = M > b. -/
+def M : FT := .psi .I .nil one
+def g₀ : FT := .pt M I3 .nil
+def ρU : FT := .psi T g₀ (.add .I one)
+#guard isF M && ltF L M && ltF S T && ltF T L
+#guard isF ρU && inN 1 ρU
 
 /-! **Finding 13** (very good extensions of Q^σ).  c = 𝕀·2 plays γ₀.  σ = ψ_{ρ'}^{f}(𝕀+α), α = ψ_S(c) < S < σ < ρ' < T. -/
 def ρ' : FT := .psi T g (.add .I one)

@@ -375,7 +375,9 @@ If g ≤ g_T, Lemma 4.35 helps.  Otherwise it does not:
 The conclusion (57) is about Q^{(κ/ρ)}, where the largest i-stable S ∈ dom(Q) has a cap lowered to s ≤ b.  If (dom) adds a new largest i-stable U,
 the induction hypothesis for P = Q[U] gives a derivation over P^{(κ/ρ_U)}, whose cap at U has s ≤ b.  "MIH followed by a (dom) yields (57)" needs
 derivations over **every** good extension P, also those with s(ρ̄_P(U)) > b.
-* Example: b = T+1 with T = S^†, U = S = 0^†, cap g = {L ↦ 𝕀·3}, s(g) = L > b.  These are the caps g₀ which Capping 5.1 puts on every stable ordinal.
+* It needs a new successor stable U above S₀ and below b, so T ∉ SSt_i (for N = 1: T a limit stable, the case of Lemma 5.15).
+  Example: T = L = ψ_𝕀(0) ∈ dom(Q), b = L, S₀ = 0^†, U = S₀^†, cap g₀ = {M ↦ 𝕀·3} with M = ψ_𝕀(1) as Λ₀, s(g₀) = M > b.  g₀ is the cap that
+  Capping 5.1 puts on every stable ordinal.  (An earlier version of this example had T ∈ SSt; then U < T = S₀ and there is no gap.)
 * Case 3.1 has the same problem for V > S (`U ≠ S`, U ∈ SSt_{j₀}, j₀ < i, cap k with s(k) > b), and so has Lemma 5.24, Case 1.1.1, when C(m) holds.
 * Restricting (dom) to caps with s ≤ d_i would repair Case 2, but it makes Finding 11 worse: there T needs the large cap g of U.  I have no
   definition of (dom) and (rfl) for which both 5.2 and 5.12 go through.
@@ -396,6 +398,30 @@ family Q^σ contains an arbitrary σ from the resolvent class at T, and Def. 4.2
 * Repair: choose σ with κ among the ordinals X in the proof of 5.8.1, e.g. σ₃ = ψ_{ρ₂}^f(𝕀+κ₂+1) > κ₂.
 * The case also treats only V = S.  For V > S in SSt_i the main induction hypothesis covers it.  For V ∈ SSt_j, j > i (N ≥ 3), the premise for f₁
   at V is missing.
+
+## Candidate repair of Findings 11 and 12: cap floors (on paper, not checked through §5)
+
+Both gaps come from one choice: a (dom) quantifies over **all** caps of a new stable ordinal, while the rules use the caps they need.
+Proposal: the derivability relation carries, for each level j, a **floor** (F_j, x*_j, f*_j): a special function F_j, a point
+x*_j ∈ supp(F_j) with x*_j ≥ d_j, and a step-down f*_j of F_j at x*_j.
+1. (dom), and the extensions in (⋁), (⋀), (cut), (rfl), range only over caps (ρ_U, g_U) with g_U ≥ F_j pointwise, for U ∈ SSt_j.
+2. In (i-rfl_S(g,x,f,∆)) the premises at a new V ∈ SSt_j, S < V ≤ rk(∆), are required for every such cap, with resolvent class H_{ρ_V}(f*_j).
+   This is allowed: by Prop. 3.6 (the argument of Lemma 4.35), f*_j is a step-down at x*_j of every g ≥ F_j, and rk(∆) < d_i ≤ d_j ≤ x*_j.
+
+What this gives:
+* **Finding 11 closes.** In Lemma 5.2, Case 3, P = Q[T] is itself one of the extensions in the premises, so the inference becomes
+  (k-rfl_T(g_T, x*_k, f*_k, ∆)) over P.  Premises at V > T come from the induction hypothesis, as in the paper.
+* **Finding 12, with one more lemma.** Lemma 5.12 lowers the floor at level i to F'_i = h^b(F_i; â), â the final height.  f*_i stays a step-down
+  (Prop. 3.62.1, as x*_i > b).  For a new U ∈ SSt_i with cap g_U ≥ F'_i: take the premise for the cap (ρ'_U, F_i), lower it to (ρ_U, h^b(F_i; φ(a₀)))
+  (main induction if U is the largest i-stable; Recapping 5.7 otherwise), then raise it to g_U by Lemma 4.35, since h^b(F_i; φ(a₀)) ≤ F'_i ≤ g_U.
+  Needed: (a) an ordinal ρ'_U > ρ_U with m(ρ'_U) ≥ F_i and ρ_U ∈ H_{ρ'_U}(…), with the same thresholds (an existence lemma like 5.8);
+  (b) a weakening lemma: a derivation with floor F'' ≤ F' is one with floor F' (fewer extensions to give; needs Finding 13).
+* **Recapping 5.7 must lower floors too.** In Case 1.3.2 the new inference reflects Γ at S_m with g₀ = h^{b₀}(g; φ(a₀)) ∗ f^{b₀+1}.  Its premises at new T
+  need the step-down h^{b₀}(F_j; φ(a₀)) ∗ (f*_j)^{b₀+1}, which is a step-down of h^b(F_j; φ(a)) (Prop. 3.62.3) but not of F_j.  So Recapping lowers F_j for
+  j ≥ i_m, and its (dom) case uses the same lower-then-raise argument.  This matches the paper, where T is recapped together with S_m.
+
+Not yet checked: Lemmas 5.18, 5.23, 5.24 and Capping 5.1 with floors (Capping: F_j = g₀, x*_j = Λ₀, f*_j = f); existence of very good extensions
+with caps ≥ F_j (Finding 13).
 
 ## Findings 1–6 checked against the PDF
 
@@ -649,6 +675,7 @@ Semantic choices (none affects the syntactic order):
 OT(𝕀_N) and OT(𝕀_ω), and TI comes from `OTN_wf` under `LC`, for all N, with collapse.  Order of work:
 
 1. **Repair §5 on paper**: one definition of (dom), good extension and (rfl) for which Lemmas 5.2, 5.3 and 5.12 hold (Findings 11–13).
+   Candidate: cap floors (see below); still to be checked through Lemmas 5.18–5.24.
    Until then the calculus of Def. 4.33 should not be formalised as written.
 2. Formalise that calculus, for all N at once, not a sequence of fragments.
 3. Embedding (4.17, 4.18), then cut-elimination and collapsing (4.22, 4.24, 5.5–5.28).
