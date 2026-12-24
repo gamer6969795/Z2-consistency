@@ -342,6 +342,61 @@ T^{†k} ≥ α: Lemma 7.20 cites 7.1.6 for this, but N(ρ) in Def. 6.4 contains
 * Effect: for i = N the needed instances of (78) are proved (`e78`), so Props. 7.21, 7.22, Lemmas 7.20 and 7.29 hold; for i < N they are open in
   the setting of Lemma 7.26.  The paper cites Lemma 7.8.2 for them, which does not give them.
 
+## Error check of §§4–5 (before formalising)
+
+Read: §4.1, §4.3, §4.4 and §5, on the text layer; the passages cited below also on the PDF pages.  Findings 11–14 are gaps in proofs, found by reading.
+**None of the lemmas concerned is shown to be false.**  `Calc/Examples.lean` checks only that the ordinals and functions in the examples
+are terms of OT(𝕀₁) with the stated order; the statements about derivations are arguments on paper.
+
+| Lemma | Result |
+|---|---|
+| 5.7 Recapping | steps down h^b(g; φ_d(a)) and Prop. 3.62: no error found (a > 1 holds, as φ_d(a) ≥ ω for d ≥ 1); uses 5.2, 5.3 |
+| 5.2 Weakening by T | gap, Finding 11 (no repair known) |
+| 5.12 lowering d_i | gaps, Finding 12 (no repair known) and 14 (small) |
+| 5.1, 5.3, 5.7, 5.12, 5.24 | "very good" extensions of Q^σ, Finding 13 (repair proposed) |
+| 5.18 | no new error found; rests on Lemma 3.42 (Findings 3, 7, 8) |
+| 5.24 | Case 1.1.1 has the gap of Finding 12; rests on 5.2 and 5.12 |
+
+Misprints: Def. 4.25 has the inequality reversed (g ≤ m(ρ) must be ∀i (g(i) ≤ m(ρ)(i)), as in Def. 3.4.1) and base 𝕀₁ for 𝕀_N; in Lemma 4.35,
+(ρ̄[g/k])(S) = (ρ, k) should be (ρ, g).
+
+## Finding 11: Lemma 5.2, Case 3, does not cover new stable ordinals with a different cap
+
+Lemma 5.2.1 adds T to dom(Q) with **any** cap (ρ_T, g_T) (a good extension, Def. 4.28.1, puts no condition on g_T besides fld(g_T) ⊂ M).  If the last
+inference is (i−rfl_U(g,x,f,∆)) with U < T ≤ rk(∆), T ∈ SSt_k, k ≥ i, then (r1) forbids the inference at U over P = Q[T], and the proof moves it
+to T.  At T the rule needs ρ̄_P(T) = (ρ_T, g), and its premises are given only for that cap.  For g_T ≠ g nothing is proved.
+If g ≤ g_T, Lemma 4.35 helps.  Otherwise it does not:
+* U = S = 0^†, T = S^†, L = ψ_𝕀(0) (as Λ₀), g = {L ↦ 𝕀·3}, x = L, f = {L ↦ 𝕀}, rk(∆) = T, g_T = {T+1 ↦ 𝕀}.  g ≰ g_T, and o(g_T) < o(f), so f is not a
+  step down from g_T at any x' either.
+* Such P occur: Reduction 5.4, Case 1.1, applies 5.2.1 for every good extension P in a (dom), and Q^σ in (r4) changes caps.
+
+## Finding 12: Lemma 5.12, Case 2, does not give the premises of (dom)
+
+The conclusion (57) is about Q^{(κ/ρ)}, where the largest i-stable S ∈ dom(Q) has a cap lowered to s ≤ b.  If (dom) adds a new largest i-stable U,
+the induction hypothesis for P = Q[U] gives a derivation over P^{(κ/ρ_U)}, whose cap at U has s ≤ b.  "MIH followed by a (dom) yields (57)" needs
+derivations over **every** good extension P, also those with s(ρ̄_P(U)) > b.
+* Example: b = T+1 with T = S^†, U = S = 0^†, cap g = {L ↦ 𝕀·3}, s(g) = L > b.  These are the caps g₀ which Capping 5.1 puts on every stable ordinal.
+* Case 3.1 has the same problem for V > S (`U ≠ S`, U ∈ SSt_{j₀}, j₀ < i, cap k with s(k) > b), and so has Lemma 5.24, Case 1.1.1, when C(m) holds.
+* Restricting (dom) to caps with s ≤ d_i would repair Case 2, but it makes Finding 11 worse: there T needs the large cap g of U.  I have no
+  definition of (dom) and (rfl) for which both 5.2 and 5.12 go through.
+
+## Finding 13: Q^σ need not have a very good extension
+
+(dom), (⋁), (⋀), (cut), (rfl) require that one of the good extensions is very good (Def. 4.28.2): ρ_S ∈ H_{γ_S+S}[Θ_{γ,S}(Q↾S)].  In (r4) and Lemma 5.3 the
+family Q^σ contains an arbitrary σ from the resolvent class at T, and Def. 4.26.1(b) then asks σ ∈ M_{ρ_S} for new S < T, so E_S(σ) ⊂ ρ_S.
+* Example: S = 0^†, T = S^†, c = 𝕀·2 (as γ₀), α = ψ_S(c), σ = ψ_{ρ'}^f(𝕀+α).  σ is in the class (γ_T = 𝕀), α ∈ E_S(σ), but every element of
+  H_{γ_S+S}[Θ_{γ,S}(Q↾S)] below S is < ψ_S(c) = α when γ_S+S < c and Θ_{γ,S}(Q↾S) ⊂ C_c(ψ_S(c)).  So no extension of Q^σ by S is very good.
+* This affects Lemma 5.3 and Capping 5.1, Case 2, where Tautology 4.36 is applied to P^σ.
+* Proposed repair (not checked through 5.24): add (Q(U))₀ for S < U ∈ dom(Q) to Θ_{γ,S}, and keep these ordinals in Θ_m in Lemma 5.24.
+
+## Finding 14: Lemma 5.12, Case 3.2, chooses σ too small
+
+"Given κ ∈ H_ρ(f₁,Q,Θ), pick σ ∈ H_ρ(f,Q,Θ) by Lemma 5.8.2.  Then κ ∈ H_σ(f₁,P^σ,Θ)" needs κ < σ, which 5.8.2 does not give.
+* Example (b = S+1, S = 0^†): σ₂ < κ₂ in `Calc/Examples.lean`, with ρ₂ = ψ_S^{S+2 ↦ 𝕀·3}(𝕀+1), σ₂ = ψ_{ρ₂}^{S+2 ↦ 𝕀}(𝕀+2), κ₂ = ψ_{ρ₂}^{f₁}(𝕀+3).
+* Repair: choose σ with κ among the ordinals X in the proof of 5.8.1, e.g. σ₃ = ψ_{ρ₂}^f(𝕀+κ₂+1) > κ₂.
+* The case also treats only V = S.  For V > S in SSt_i the main induction hypothesis covers it.  For V ∈ SSt_j, j > i (N ≥ 3), the premise for f₁
+  at V is missing.
+
 ## Findings 1–6 checked against the PDF
 
 * 3 (Def. 3.34), 4 (3.31.3–4) and 6 (3.31.2 with Lemmas 5.1, 5.8.3 and Def. 3.61): the clauses read as quoted.
@@ -593,8 +648,9 @@ Semantic choices (none affects the syntactic order):
 **For the end theorem** (`Z2_consistent_of_analysis`, `Assembly.lean`): only the analysis of each fragment.  `NotationSystem` is instantiated with
 OT(𝕀_N) and OT(𝕀_ω), and TI comes from `OTN_wf` under `LC`, for all N, with collapse.  Order of work:
 
-1. Check §§4–5 on paper first, starting with Lemmas 5.7, 5.12, 5.18, 5.24, where the finite functions, o(f) and [ρ/S] are used (Findings 2–8).
-2. Formalise one calculus, for all N at once, in the final form (Def. 4.32), not a sequence of fragments.
+1. **Repair §5 on paper**: one definition of (dom), good extension and (rfl) for which Lemmas 5.2, 5.3 and 5.12 hold (Findings 11–13).
+   Until then the calculus of Def. 4.33 should not be formalised as written.
+2. Formalise that calculus, for all N at once, not a sequence of fragments.
 3. Embedding (4.17, 4.18), then cut-elimination and collapsing (4.22, 4.24, 5.5–5.28).
 4. Replace the interface `GentzenAnalysis`: its one-step `reduce` is Gentzen's pattern, while Arai transforms infinitary derivations with
    ordinal bounds.

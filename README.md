@@ -69,6 +69,10 @@ is reversed; Lemma 3.42 is not contradicted, as it is stated for SSt only. `F4/`
 well-foundedness taken from `OTN_wf` under `LC`, the only input still assumed is the analysis of each fragment (§§2, 4, 5: embedding and
 cut-elimination), including that every Z₂-proof lies in a fragment.
 
+**Error check of §§4–5 (by reading, not formalised).** The proofs of Lemmas 5.2, 5.3 and 5.12 have gaps (Findings 11–14 in `NOTES.md`). Two have no
+known repair: Lemma 5.2 needs a new stable ordinal to carry the same cap as the inference (Finding 11), and Lemma 5.12 gives the premises of (dom)
+only for lowered caps (Finding 12). The lemmas are not shown to be false. Lemma 5.24, and so the paper's Theorem 1.1, rests on them.
+
 **Well-foundedness by distinguished sets (§7) is proved for the collapse-free part of OT(𝕀₁)**
 (`Z2Consistency.Dist.OT1_collapse_free_wf`, in `Z2Consistency/Dist/Final.lean`), under `LC`, which is used for facts about the order. It follows
 Arai's method with repairs, and does without the ranks of §6. Two steps of the paper are false as written: Prop. 7.2.2 (Finding 9:
