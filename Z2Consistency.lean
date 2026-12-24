@@ -50,3 +50,4 @@ import Z2Consistency.F4.Step
 import Z2Consistency.Dist.Basic
 import Z2Consistency.Dist.Examples
 import Z2Consistency.Dist.Terms
+import Z2Consistency.Dist.PsiI

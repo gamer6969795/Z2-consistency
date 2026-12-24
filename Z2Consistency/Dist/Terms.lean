@@ -509,7 +509,7 @@ theorem m_Om {b c : TV N} (i : ℕ) (h : c ≤ ⟨.Om, V_Om⟩) : b ∉ (TF N h1
 theorem zero_mem : (⟨.zero, V_zero⟩ : TV N) ∈ (TF N h1).WN1 := by
   have n0 : ∀ b : TV N, ¬ b < ⟨.zero, V_zero⟩ := fun b h => by rw [tv_lt] at h; exact absurd h (by show ¬ _ < ev .zero; rw [ev_zero]; exact not_lt_zero)
   refine DF.lemma716' DF.WN1_DN ⟨by rw [tv_lt]; show ev .zero < ev .I; rw [ev_zero, ev_I]; exact Z2Consistency.Sem.zero_lt_II, trivial,
-    fun x _ h => absurd h (n0 x)⟩ (fun b h => absurd h (n0 b)) (fun b h => absurd h (n0 b)) ?_
+    fun x _ h => absurd h (n0 x)⟩ (fun b h => absurd h (n0 b)) (fun b h => absurd h (n0 b)) (DF.H78_of_near DF.WN1_DN ?_)
   rintro i - - b - ⟨s, -, l, l'⟩
   exact absurd (l'.trans_le l) (n0 b)
 
@@ -517,7 +517,7 @@ theorem Om_mem : (⟨.Om, V_Om⟩ : TV N) ∈ (TF N h1).WN1 := by
   have hX : (TF N h1).DN (TF N h1).WN1 := DF.WN1_DN
   have z0 := zero_mem (N := N) (h1 := h1)
   have zl : ∀ b : TV N, (⟨.zero, V_zero⟩ : TV N) ≤ b := fun b => by rw [tv_le]; show ev .zero ≤ _; rw [ev_zero]; exact zero_le
-  refine DF.lemma716' hX ⟨by show ev .Om < ev .I; rw [ev_Om, ev_I]; exact Om_lt_II, trivial, ?_⟩ ?_ ?_ ?_
+  refine DF.lemma716' hX ⟨by show ev .Om < ev .I; rw [ev_Om, ev_I]; exact Om_lt_II, trivial, ?_⟩ ?_ ?_ (DF.H78_of_near hX ?_)
   · refine closed_ind hX z0 (fun z sz hz l _ => ?_)
     obtain ⟨n, c, e⟩ := sc_low z.2 sz l
     obtain ⟨z, vz⟩ := z
@@ -540,7 +540,7 @@ theorem Om_mem : (⟨.Om, V_Om⟩ : TV N) ∈ (TF N h1).WN1 := by
 /-- **Prop. 7.22** -/
 theorem prop722 {a : TV N} (l : a < ⟨.Om, V_Om⟩) (h : a ∈ (TF N h1).G (TF N h1).WN1) : a ∈ (TF N h1).WN1 := by
   obtain ⟨h2, h3⟩ := cell_vac (h1 := h1) (Y := (TF N h1).WN1) (a := a) (fun b hb => (d0_low hb.le l).symm) (fun b hb => Rg_low (hb.trans l))
-  refine DF.lemma716' DF.WN1_DN h h2 h3 ?_
+  refine DF.lemma716' DF.WN1_DN h h2 h3 (DF.H78_of_near DF.WN1_DN ?_)
   rintro i hi - b - hb
   obtain ⟨i, rfl⟩ : ∃ j, i = j + 1 := ⟨i - 1, by omega⟩
   exact absurd hb (m_Om i l.le)
@@ -558,7 +558,7 @@ theorem lemma720 {k : ℕ} {S : TV N} (hS : S ∈ (TF N h1).WN1) (w : wd S.1 = .
     intro b hb e
     have : (⟨_, v⟩ : TV N) ∈ (TF N h1).d 0 b := e ▸ DF.lt_d _ 0 _
     exact lt_irrefl _ (this ⟨_, v⟩ (Or.inr (Or.inl r0)) hb)
-  refine DF.lemma716' hX ⟨lI, Or.inr ⟨le_rfl, InC_sub ((mem_imv S).2 hS) lS⟩, ?_⟩ ?_ ?_ ?_
+  refine DF.lemma716' hX ⟨lI, Or.inr ⟨le_rfl, InC_sub ((mem_imv S).2 hS) lS⟩, ?_⟩ ?_ ?_ (DF.H78_of_near hX ?_)
   · refine closed_ind hX zero_mem (fun z sz hz l _ => ?_)
     rcases lt_trichotomy z S with q | rfl | q
     · exact DF.prop711 hX hS q.le (DF.C_anti hX (show S ≤ ⟨_, v⟩ from lS.le) hz)

@@ -321,11 +321,39 @@ def H77 (F : DF O) (Y : Set O) (a : O) : Prop :=
 /-- Regular terms b < a in the cell of a, reached from Y, are in Y (needed in Claim 7.18, Case 1, i = 0). -/
 def H77' (F : DF O) (Y : Set O) (a : O) : Prop :=
   ∀ b < a, F.Rg b → F.d 0 b = F.d 0 a → b ∈ F.C b Y → b ∈ Y
-/-- The instances of (78) used in the proof of Lemma 7.16 hold under this condition: for i ≥ 1, b < a^{-i} and
-    (if i < N) b ≥ a^{-(i+1)}, Y has a point y ≥ b^{-i}, and y < b^{†(i+1)} if i < N. -/
+/-- The instances of (78) used in the proof of Lemma 7.16: i ≥ 1, b < a^{-i}, and b ≥ a^{-(i+1)} if i < N. -/
 def H78 (F : DF O) (Y : Set O) (a : O) : Prop :=
-  ∀ i, 1 ≤ i → i ≤ F.N → ∀ b, (i < F.N → b ∉ F.m (i + 1) a) → b ∈ F.m i a →
-    ∃ y ∈ Y, y ∉ F.m i b ∧ (i < F.N → y ∈ F.d (i + 1) b)
+  ∀ i, 1 ≤ i → i ≤ F.N → ∀ b, (i < F.N → b ∉ F.m (i + 1) a) → b ∈ F.m i a → Agr (F.d i b) (F.Wi i b Y) Y
+/-- A sufficient condition: Y has a point y ≥ b^{-i}, and y < b^{†(i+1)} if i < N. -/
+theorem H78_of_near {Y : Set O} {a : O} (hY : F.DN Y)
+    (h : ∀ i, 1 ≤ i → i ≤ F.N → ∀ b, (i < F.N → b ∉ F.m (i + 1) a) → b ∈ F.m i a →
+      ∃ y ∈ Y, y ∉ F.m i b ∧ (i < F.N → y ∈ F.d (i + 1) b)) : F.H78 Y a := by
+  intro i h1 h2 b h3 h4
+  obtain ⟨y, y1, y2, y3⟩ := h i h1 h2 b h3 h4
+  obtain ⟨i, rfl⟩ : ∃ j, i = j + 1 := ⟨i - 1, by omega⟩
+  exact lemma710' hY y1 h2 y2 y3
+
+/-- Lemma 7.10 for i-distinguished sets, above c. -/
+theorem D710 {i : ℕ} {c P X : Set O} (hP : F.D i c P X) {g : O} (hg : g ∈ P) (gc : g ∉ c) {j : ℕ} (hj : j ≤ i) :
+    Agr (F.d j g) (F.Wi j g P) P := by
+  induction hj using Nat.decreasingInduction with
+  | self => exact hP.2.2.2 g (hP.1 g hg) gc ⟨g, hg, le_rfl⟩
+  | of_succ j _ ih =>
+    have := (Wi_D (i := j) (g := g) hP.1 hP.2.1).2.2.2 g (hP.1 g hg) (F.self_nm _ _) ⟨g, (ih g (F.lt_d _ g)).2 hg, le_rfl⟩
+    rw [Wi_agr (ih.mono (F.Iio_d _ _))] at this
+    exact this.trans (ih.mono (F.d_mono j g))
+/-- y ∈ C^y(P) and C^y(P) ∩ y ⊂ P for y ∈ P. -/
+def Gd (F : DF O) (P : Set O) : Prop := ∀ y ∈ P, y ∈ F.C y P ∧ ∀ x ∈ F.C y P, x < y → x ∈ P
+theorem DN_Gd {X : Set O} (hX : F.DN X) : F.Gd X := fun y hy => (prop715 hX hy).2
+theorem D_Gd {i : ℕ} {c P X : Set O} (lc : Low c) (hP : F.D i c P X) (hX : F.DN X) : F.Gd P := by
+  intro y hy
+  by_cases yc : y ∈ c
+  · have e : F.C y P = F.C y X := F.loc (hP.2.2.1.mono (fun x hx => lc y yc x hx))
+    have := DN_Gd hX y ((hP.2.2.1 y yc).1 hy)
+    rw [e]; exact ⟨this.1, fun x hx l => (hP.2.2.1 x (lc y yc x l)).2 (this.2 x hx l)⟩
+  · have := D710 hP hy yc (Nat.zero_le i)
+    have h1 := (this y (F.lt_d 0 y)).2 hy
+    exact ⟨h1.1, fun x hx l => (this x (F.Iio_d 0 y l)).1 (W_down h1 hx l)⟩
 
 section
 variable {Y : Set O} {a : O} (hY : F.DN Y) (ha : a ∈ F.G Y)
@@ -426,8 +454,7 @@ theorem claim718 (h77 : F.H77 Y a) (h77' : F.H77' Y a) (h78 : F.H78 Y a) {i : �
       have e := e80 hY (a := a) i
       rw [Wi_agr (e.mono ((F.Iio_d _ _).trans dl))]
       refine Agr.trans ?_ (e.mono dl).symm
-      obtain ⟨y, h1, h2, h3⟩ := h78 (i + 1) (by omega) hi.le b (fun _ => l) h
-      exact lemma710' hY h1 hi.le h2 h3
+      exact h78 (i + 1) (by omega) hi.le b (fun _ => l) h
     · have c := cell h bd
       rw [c.2, show F.Wi (i + 1) b (Pi F Y a (i + 1)) = F.Wi (i + 1) a Y from
         Wi_agr' c.1 (by rw [c.1]; exact e80 hY _)]
@@ -458,8 +485,7 @@ theorem lemma716 (h77 : F.H77 Y a) (h77' : F.H77' Y a) (h78 : F.H78 Y a) : a ∈
   by_cases h : b ∈ F.m (n + 1) a
   · have dl := d_le_m h
     rw [Wi_agr (e.mono ((F.Iio_d _ _).trans dl))]
-    obtain ⟨y, h1, h2, h3⟩ := h8 h
-    exact (lemma710' hY h1 hn.ge h2 (fun h => absurd h (by omega))).trans (e.mono dl).symm
+    exact (h8 h).trans (e.mono dl).symm
   · have c := cell h bd
     rw [c.2, show F.Wi (n + 1) b (Pi F Y a (n + 1)) = F.Wi (n + 1) a Y from Wi_agr' c.1 (by rw [c.1]; exact e)]
     exact (Agr.inter _ _).symm
