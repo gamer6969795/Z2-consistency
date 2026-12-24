@@ -65,10 +65,11 @@ functions with larger values. This looks like an oversight in the definition.
 collapsed stable (T ∈ SSt^M \ SSt), 𝕀[τ] ≥ ρ is left fixed, against the first sentence of Def. 3.33, and the order
 is reversed; Lemma 3.42 is not contradicted, as it is stated for SSt only. `F4/` uses a natural repair of both.
 
-**Two gaps in the well-foundedness proof (Findings 9 and 10):** Prop. 7.2.2 is false for α = 𝕀[ρ], P = {ρ}, and equation (78),
-and with it Lemma 7.16, fails when Y has no elements near β. `Z2Consistency/Dist/` proves §7.1 and Lemma 7.16 with extra hypotheses,
-for an abstract order; that OT(𝕀_N) is an instance, and that the extra hypotheses hold where the lemma is used, is not yet proved.
-Both look repairable.
+**Well-foundedness by distinguished sets (§7) is proved for the collapse-free part of OT(𝕀₁)**
+(`Z2Consistency.Dist.OT1_collapse_free_wf`, in `Z2Consistency/Dist/Final.lean`), under `LC`, which is used for facts about the order. It follows
+Arai's method with repairs, and does without the ranks of §6. Two steps of the paper are false as written: Prop. 7.2.2 (Finding 9:
+α = 𝕀[ρ], P = {ρ}) and equation (78), and with it Lemma 7.16 (Finding 10). Lemma 7.29 is proved for all N, with collapse. Open: the main
+lemma with Mostowski collapse, and for N ≥ 2, where one instance of (78) still lacks a proof.
 
 **Lemma 3.37, repaired, is proved for all N under a large-cardinal hypothesis**
 (`Z2Consistency.F4.Sem.lemma337`, in `Z2Consistency/F4/Inj.lean`): for every N, the valid terms of OT(𝕀_N) are
@@ -105,7 +106,7 @@ are in `F4/`.
 
 Scope: the proofs use Lean's strong metatheory (including an inaccessible), plus `LC` from `F2/` on. They check
 the notation system's order. It is **not** a consistency proof of Z₂, and it says nothing about
-the cut-elimination part of the paper. Of Arai's well-foundedness proof only the abstract start of §7 is done. That the Lean terms are the paper's terms rests on
+the cut-elimination part of the paper. Arai's well-foundedness proof is checked only for the fragment named above. That the Lean terms are the paper's terms rests on
 reading the definitions, on the repairs listed above, and for N = 1 with one collapse on tests.
 
 **What is *not* verified yet:** all of Arai's actual mathematics. The embedding

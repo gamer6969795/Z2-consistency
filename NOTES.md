@@ -286,13 +286,31 @@ Not checked: whether §§4–7 use α[ρ/T] with T ∈ SSt^M \ SSt for other α.
 
 Both examples are checked in `F4/Examples.lean`.
 
-## §7.1 and Lemma 7.16: distinguished sets (`Dist/Basic.lean`)
+## Well-foundedness by distinguished sets (§7), `Dist/`
 
-Proved for any order with the operations of §7.1 (structure `DF`: α^{†i}, α^{-i}, C^α(X), Prop. 7.2 repaired):
-Lemmas 7.7, 7.8, 7.9, 7.10, Props. 7.11, 7.15, and Lemma 7.16 with two more hypotheses (`lemma716`).
-No large cardinals here.  **Not done: that OT(𝕀_N) satisfies `DF`** (Prop. 7.2 is only tested on terms), and that the two
-new hypotheses hold where Lemma 7.16 is applied.  Lean's logic is far stronger than Σ¹_{N+2}-DC + BI; nothing is
-claimed about the strength of the axioms used.
+**Proved: the collapse-free terms of OT(𝕀₁) are well-founded** (`OT1_collapse_free_wf`, `Dist/Final.lean`), by Arai's method with repairs.
+Terms 0, Ω, 𝕀, +, φ, x^†, ψ^f_π(a), all finite functions f; no α[ρ/S]; N = 1.  Under `LC`.
+`OTN_wf` (F4) already gives well-foundedness of everything through the ordinal values.  The point here is the *method*: this proof does not
+appeal to the ordinals being well-ordered.  It does use `LC` and the ordinal values for facts about the order (Def. 3.35 is a linear order,
+ψ-terms are closed under their hulls, …).  That separation is by inspection, it is not checked by Lean.  Nothing is claimed about proof strength:
+Lean is far stronger than Σ¹_{N+2}-DC + BI, and 𝒲_{N+1} is used as a set, so Lemma 7.23 is not needed.
+
+* `Basic.lean`: §7.1 and Lemma 7.16 over any linear order (structure `DF`).  α^{†i} and α^{-i} are cuts, so no minima are presupposed.
+  Lemma 7.16 has the extra hypotheses `H77'` (Finding 9) and `H78` (Finding 10).
+* `Terms.lean`: the terms satisfy `DF` for every N, with or without collapse (`TF N col`); Props. 7.2 (repaired), 7.12, 7.21, 7.22,
+  Lemma 7.20 (for uncollapsed S).
+* `PsiI.lean`: Lemma 7.13; the floor lemma (the largest (i+1)-stable term ≤ x ∈ P is in P); **Lemma 7.29**, for every N, with or without collapse.
+* `Key.lean`, `Main.lean`: `key2` replaces Lemma 7.26: if η ∈ 𝒢^𝒲 is uncollapsed and every γ ∈ 𝒢^𝒲 ∩ η above 𝒲 ∩ η is in 𝒲, then η ∈ 𝒲.
+  `St` replaces 7.30–7.39: ψ_p^f(a) ∈ 𝒲 for p, a, o(f) ∈ C^𝕀(𝒲), by induction on (a, o(f)).
+  **The props p_S, the ranks g(α), and the sets R(η) of §6 are not needed for this fragment.**  Instead: elements of 𝒢^𝒲 \ 𝒲 that matter
+  below η are ≺ η, and their codes o(f) decrease along C^𝕀(𝒲), which is well-ordered.
+
+**Not done.**
+* N ≥ 2: `key2` has the hypothesis `st`: (i+1)-stable s ∈ 𝒢^𝒲 below η, i + 1 < N, are in 𝒲.  It comes from (78), for which the paper gives no
+  valid argument (Finding 10).  For N = 1 it is vacuous.  I expect it to need the monotonicity of p_S (Prop. 6.6), whose proof uses (11), which
+  `isF` does not impose.
+* Collapsed terms: hypothesis `NC` of `key2`, and the components 𝕀[ρ], S^{†i}[ρ/S] in `St`; needs K-conditions to be preserved by [ρ/S]
+  (Lemma 3.42.3 for the repaired definitions).
 
 ## Finding 9: Prop. 7.2.2 is false as stated
 
@@ -304,8 +322,8 @@ element ≥ α), and α^{†0} > β.  Checked on terms in `Dist/Examples.lean`.
   (The cells were computed from the regular terms occurring in the pool.)
 * Consequence: Claims 7.17 and 7.18 (Case 1, i = 0) use 7.2.2 for α ∈ 𝒢^Y, α possibly not in Y.  7.17 can be proved anyway, since
   α ∈ P₀.  Case 1 needs in addition that regular β < α with β^{†0} = α^{†0}, β ∈ C^β(Y), are in Y (`H77'`).  This is not
-  vacuous: 𝕀[ψ_S(0)] < ψ_S^{0 ↦ 1}(0), with no regular term in between as far as I can see (by hand).  It should follow
-  from ρ ∈ Y ⇒ N(ρ) ⊂ Y, cf. Prop. 7.34 and Lemma 7.33; not proved.
+  vacuous: 𝕀[ψ_S(0)] < ψ_S^{0 ↦ 1}(0), with no regular term in between as far as I can see (by hand).  For uncollapsed α and
+  β = T^{†i} it is proved in `key2`; for collapsed β it is part of `NC`, open.
 
 ## Finding 10: (78) and Lemma 7.16 are false as stated
 
@@ -320,9 +338,9 @@ Lemma 7.16 itself fails (N = 1): let S = 0^†, κ = ψ_𝕀(0), Y an N-distingu
 The last step is `needs_h78` in `Dist/Basic.lean` (from the hypotheses there); that κ, S, Y satisfy them is an argument on paper, with
 C^κ(Y) ∩ κ < S tested on 2 pools (30 and 38 such terms).  It relies on Lemma 7.20, and on reading 7.1.6 so that T^{†k} ∈ C^α(X) for T ∈ C^α(X),
 T^{†k} ≥ α: Lemma 7.20 cites 7.1.6 for this, but N(ρ) in Def. 6.4 contains T^{†k} only for T ∈ Ψ below some S ∈ SSt^M \ SSt.
-* Repair: assume that for 1 ≤ i ≤ N and β < α^{-i} (and β ≥ α^{-(i+1)} if i < N), Y has a point y ≥ β^{-i} (y < β^{†(i+1)} if i < N): `H78`.
-* Effect: probably local.  For Lemma 7.20 and Props. 7.21, 7.22 the condition holds (checked by hand).  In Lemma 7.26 it is missing for η ∈ Ψ_𝕀;
-  the application in Prop. 7.27 uses a Z closed under †k (Lemma 7.23), where it should hold.  Not proved.
+* Repair: assume (78) for the β that occur: 1 ≤ i ≤ N, β < α^{-i}, and β ≥ α^{-(i+1)} if i < N (`H78`).
+* Effect: for i = N the needed instances of (78) are proved (`e78`), so Props. 7.21, 7.22, Lemmas 7.20 and 7.29 hold; for i < N they are open in
+  the setting of Lemma 7.26.  The paper cites Lemma 7.8.2 for them, which does not give them.
 
 ## Findings 1–6 checked against the PDF
 
@@ -573,7 +591,7 @@ Semantic choices (none affects the syntactic order):
 ## What remains
 
 1. The well-foundedness proof, §§6–7, with the repaired order.  Done: the abstract part of §7.1 and Lemma 7.16 (`Dist/Basic.lean`).
-   Next: instantiate `DF` with OT(𝕀_N) (α^{†i}, α^{-i}, C^α(X), Prop. 7.2), then 7.20–7.23, 7.26 with `H77'`, `H78`.
+   Done: the whole proof for N = 1 without collapse (`Dist/Final.lean`).  Open: collapse, and N ≥ 2 (hypothesis `st`).
 2. Lemma 3.42 and Props. 3.26/3.27 for the repaired definitions.
 3. Totally indescribable cardinals satisfy every `StL i`.
 4. Instantiate `NotationSystem` in `Skeleton.lean` with OT(𝕀_N) (`F4.Sem.OTN`).

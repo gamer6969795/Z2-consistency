@@ -53,3 +53,4 @@ import Z2Consistency.Dist.Terms
 import Z2Consistency.Dist.PsiI
 import Z2Consistency.Dist.Key
 import Z2Consistency.Dist.Main
+import Z2Consistency.Dist.Final
