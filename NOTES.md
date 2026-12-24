@@ -19,7 +19,7 @@
 
 ## Finding 1: Lemma 3.37 is stated without proof
 
-Lemma 3.37 (p. 21) says "(OT(𝕀_N), <) is a computable linear order", with < and
+Lemma 3.37 (p. 22) says "(OT(𝕀_N), <) is a computable linear order", with < and
 = decidable and membership decidable. The paper gives no proof; the next
 statement is Prop. 3.38. The lemma is used in §7 to code terms as natural numbers.
 
@@ -239,6 +239,8 @@ different, weaker statement.
   Def. 3.33 (Findings 7, 8).
 * 3.31.6 asks only o(g) < o(f), and (11) is not imposed, so more terms are admitted; a linear order
   passes to subsets.  That Arai's step conditions imply o(g) < o(f) on terms is not formalised.
+* Finite functions must satisfy the strengthened irreducibility (Finding 5), so functions that are irreducible
+  only in the sense of Def. 3.24 are not admitted.  In this respect `isF` is narrower than the paper.
 * For N ≥ 2 and for iterated collapse there is no independent implementation to compare with.
 
 **Test** (`lake exe f4diff 90`, seeds 1–3).  Against `OT1` (N = 1, one collapse): 0 of 270 terms rejected,
@@ -248,19 +250,40 @@ collapses, 6 terms as in Finding 7): order linear on each pool.
 
 ## Finding 7: Def. 3.33 has no clause for T^{†j}[ρ/S] with T < S < T^{†j} (N ≥ 2)
 
-Read through a text extraction of the PDF, not the PDF itself: check before relying on it.
+Checked against the PDF (v4, pp. 17–20).
 
-Let S = 0^{†1}, ρ = ψ_S(0).  Then S < 0^{†2} and K(0^{†2}) = ∅, so 0^{†2} ∈ M_ρ and 3.31.9 admits
-0^{†2}[ρ/S].  Clause 1 needs α < S, clause 2 treats S^{†i⃗} with i⃗ ≤ i+1 only, clause 7 needs a base
-above S.  Commuting with † would give 0^{†2} again, which is not in (ρ, ρ⁺).  Repair: a new constant
-with components ρ and T (`dc j ρ T`).  It needs no other change.  `F4/Examples.lean` checks the example.
+Let S = 0^{†1} ∈ SSt_1 and ρ = ψ_S(0).  Then S < 0^{†2} and K(0^{†2}) = ∅ (3.31.1), so 0^{†2} ∈ M_ρ, and 3.31.9
+puts 0^{†2}[ρ/S] into OT(𝕀_2).  Clause 1 needs α < S; clause 2 covers S^{†i⃗} for i⃗ ≤ i+1 = 1 only; clause 7
+needs a base τ with S < τ ∈ LSt^M; the others do not apply, and the list of functions that [ρ/S] commutes with
+omits †.  Commuting with † would give 0^{†2} again, which is > S, against Def. 3.28 ff. (α[ρ/S] < S).
+S ∈ SSt here, so Lemma 3.42 is affected: it speaks of all α ∈ M_ρ.
+Repair: a new constant with components ρ and T (`dc j ρ T`).  Nothing else in Lemma 3.37 changes.
 
-## Finding 8: for ρ in the world of a collapse, Def. 3.33 is not order preserving
+## Finding 8: for S ∈ SSt^M \ SSt, Def. 3.33 is not order preserving, and again incomplete
 
-Same caveat.  Let τ = ψ_{0^†}(1), T = 0^{††}[τ/0^†], ρ = ψ_{0^{††}}(0)[τ/0^†] ≺ T.  Then 𝕀, 𝕀[τ] ∈ M_ρ and
-T < 𝕀[τ] < 𝕀.  Clause 2: 𝕀[ρ/T] = 𝕀[ρ].  Clauses 5 and 1: 𝕀[τ][ρ/T] = 𝕀[τ[ρ/T]] = 𝕀[τ], as τ < T.  But
-𝕀[ρ] < 𝕀[τ], so the collapse reverses the order, against Lemma 3.42.  Repair: for such ρ, T only collapse β in the
-same world, i.e. β = γ[τ/S]; then β[ρ/T] = (γ[ρ₀/T₀])[τ/S].  `F4/Examples.lean` checks the inequalities.
+Checked against the PDF.  This is weaker than first recorded: **it does not contradict Lemma 3.42**, which is
+stated for S ∈ SSt only.  It contradicts the opening sentence of Def. 3.33, which is about S ∈ SSt^M.
+
+Let τ = ψ_{0^†}(1), T = 0^{††}[τ/0^†] ∈ SSt^M, ρ = ψ_{0^{††}}(0)[τ/0^†] = ψ_T(0) ≺ T.  By clause 4, M_ρ = C_0(ρ), and
+𝕀, 𝕀[τ], 0^† ∈ M_ρ (empty K-sets, as τ < ρ), all three above T.
+* Clause 2: 𝕀[ρ/T] = 𝕀[ρ].  Clauses 5 and 1: 𝕀[τ][ρ/T] = 𝕀[τ[ρ/T]] = 𝕀[τ], as τ < T.  So 𝕀[τ] > ρ is fixed,
+  although "α[ρ/S] = α iff α < ρ"; and 𝕀[ρ] < 𝕀[τ] < 𝕀, so the order is reversed.
+* 0^†[ρ/T] has no clause, since 0 < T < 0^†: the gap of Finding 7, already for N = 1.
+Repair: for such ρ, T only collapse β in the same world, i.e. β = γ[τ/S]; then β[ρ/T] = (γ[ρ₀/T₀])[τ/S].
+Not checked: whether §§4–7 use α[ρ/T] with T ∈ SSt^M \ SSt for other α.
+
+Both examples are checked in `F4/Examples.lean`.
+
+## Findings 1–6 checked against the PDF
+
+* 3 (Def. 3.34), 4 (3.31.3–4) and 6 (3.31.2 with Lemmas 5.1, 5.8.3 and Def. 3.61): the clauses read as quoted.
+* 5: F, G, H satisfy Def. 3.4 (coefficients 1, except a_0 when b_0 = 1) and Def. 3.24; each step of the cycle
+  was recomputed by hand from Def. 3.25 as printed.  {2 ↦ 4}, {1 ↦ Λ³}, F, G, H satisfy 3.31.5–6.
+* Where Lemma 6.3 is used: §6 says only in Cor. 7.39, in Case 4 of Claim 7.38, to run an induction along <_lx.  With
+  functions ordered by o(f) that induction is directly along o_Λ(f), so this step looks repairable
+  locally.  Read, not formalised.
+* (13) in 3.31.6 is tested in `F4` at π instead of at ψ^g_π(a).  For normal forms this is the same, because
+  C_a(α) ∩ π ⊂ α.  Argument on paper.
 
 ## Finding 5: `<_lx` (Def. 3.25) is cyclic; Lemma 6.3 is false and Lemma 3.37 fails as written
 
@@ -499,7 +522,7 @@ Semantic choices (none affects the syntactic order):
 
 ## What remains
 
-1. Check Findings 7 and 8 against the PDF.
+1. Arai's step conditions (3.31.6) imply o(g) < o(f) on terms: transfer `Fix/General.lean`, `lemma62`, to `F4`.
 2. Lemma 3.42 and Props. 3.26/3.27 for the repaired definitions.
 3. Formalise that Arai's step conditions in 3.31.6 imply o(g) < o(f) for `code` (from `lemma62`),
    and that totally indescribable cardinals satisfy every `StL i`.

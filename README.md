@@ -59,9 +59,10 @@ OT(𝕀_N), all N, under `LC` (below). Not yet done: Props. 3.26/3.27, and the r
 **Fourth finding (Finding 6):** Def. 3.31.2 admits only terms below ε(𝕀_N), but §5 uses finite
 functions with larger values. This looks like an oversight in the definition.
 
-**Two problems with Def. 3.33 (Findings 7 and 8), to be checked against the exact text:** no clause gives a
-value to 0^{†2}[ρ/0^{†1}], although Def. 3.31.9 admits it (N ≥ 2); and for iterated collapses the clauses for
-𝕀[ρ/T] and 𝕀[τ][ρ/T] together reverse the order. Both have natural repairs, which `F4/` uses.
+**Two problems with Def. 3.33 (Findings 7 and 8), checked against the PDF:** no clause gives a value to
+0^{†2}[ρ/0^{†1}], although Def. 3.31.9 admits it (N ≥ 2; affects Lemma 3.42). And for ρ ≺ T with T itself a
+collapsed stable (T ∈ SSt^M \ SSt), 𝕀[τ] ≥ ρ is left fixed, against the first sentence of Def. 3.33, and the order
+is reversed; Lemma 3.42 is not contradicted, as it is stated for SSt only. `F4/` uses a natural repair of both.
 
 **Lemma 3.37, repaired, is proved for all N under a large-cardinal hypothesis**
 (`Z2Consistency.F4.Sem.lemma337`, in `Z2Consistency/F4/Inj.lean`): for every N, the valid terms of OT(𝕀_N) are
