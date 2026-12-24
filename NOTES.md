@@ -420,8 +420,16 @@ What this gives:
   need the step-down h^{b₀}(F_j; φ(a₀)) ∗ (f*_j)^{b₀+1}, which is a step-down of h^b(F_j; φ(a)) (Prop. 3.62.3) but not of F_j.  So Recapping lowers F_j for
   j ≥ i_m, and its (dom) case uses the same lower-then-raise argument.  This matches the paper, where T is recapped together with S_m.
 
-Not yet checked: Lemmas 5.18, 5.23, 5.24 and Capping 5.1 with floors (Capping: F_j = g₀, x*_j = Λ₀, f*_j = f); existence of very good extensions
-with caps ≥ F_j (Finding 13).
+First pass through the rest (by reading; details not written out):
+* Capping 5.1: F_j = g₀, x*_j = Λ₀, f*_j = f = {Λ₀ ↦ 𝕀}.  Premises come from Tautology 4.36, which holds for every cap.
+* Lemma 5.18: floors unchanged; x*_j ≥ S+1 > S = d_j.  Cases 2.1, 2.2 and 4 go through as in the paper.
+* Lemma 5.24: Case 1.1.1 has the gap of Finding 12 (if C(m) holds, P^W lowers the cap of S again, so P_W(S) with s > b_m is not reached).
+  The same lower-then-raise argument applies.  Θ_m already contains the caps (R_{m−1}(T_m))₀ of larger levels, which is what the repair of
+  Finding 13 adds to Θ_{γ,S}.
+* Existence lemma (a): as in Lemma 5.8.3, through a chain.  Under U ∈ SSt only one-point functions with value < 𝕀² are allowed (3.31.5), so a lowered
+  floor h^b(g₀; â) needs π = ψ_U^{g₀}(ν₀) and ρ'_U = ψ_π^{h^b(g₀;â)}(ν): 3.31.6 holds, as h^b(g₀; â)(b) = θ̃_{Λ₀−b}(𝕀·2+â) + 𝕀 < θ̃_{Λ₀−b}(𝕀·3).
+Still open: writing out Lemma 5.12 and Recapping 5.7 in full with floors, including the threshold conditions of the existence lemma; N ≥ 2, where
+stable ordinals of other levels lie between S and S^† (Lemma 5.18, Case 4 assumes there are none).
 
 ## Findings 1–6 checked against the PDF
 
