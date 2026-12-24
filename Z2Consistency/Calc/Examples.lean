@@ -61,4 +61,10 @@ def σ₃ : FT := .psi ρ₂ f₂ (.add .I (.add κ₂ one))
 #guard lt (o f₁) (o f₂) && lt (o f₂) (o g₂)
 #guard ltF σ₂ κ₂ && ltF κ₂ σ₃ && ltF σ₃ ρ₂
 
+/-! Candidate repair "own caps": the reflection at T adds its own guarded ordinal (ρ'', g) above ρ_T, and σ'' ∈ (ρ_T, ρ'') with m(σ'') = f. -/
+def ρ'' : FT := .psi T g (.add .I two)
+def σ'' : FT := .psi ρ'' f (.add .I (.add ρT one))
+#guard [ρ'', σ''].all fun x => isF x && inN 1 x
+#guard ltF ρT ρ'' && ltF ρT σ'' && ltF σ'' ρ'' && ltF ρ'' T
+
 end Z2Consistency.Calc.Examples

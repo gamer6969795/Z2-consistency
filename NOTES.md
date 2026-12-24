@@ -445,6 +445,15 @@ Writing out Lemma 5.12 with floors works, provided Recapping can be used with fl
   new stable ordinal, and (dom) offers one set of caps.  Every variant I tried (per-level floors, per-rule step-downs, position-dependent floors,
   x* = s(F)) fails at one of Lemma 5.2, Case 1, Recapping 1.3.2 or 1.2.2.
 
+### Candidate 2: reflection rules add their own caps (open)
+
+Change (i-rfl_S(g,x,f,∆)) so that it may add a guarded ordinal (ρ', g) to Q(S), ρ' above the caps already there, with premises over Q ∪ {(S,(ρ',g))}
+and σ ∈ H_{ρ'}(f) in (r4).  Def. 4.32 and Recapping 5.7 already allow non-least ρ ∈ (Q(S))₀; Lemma 5.3 handles a cap added below.
+* Finding 11: the inference moved from U to T keeps its cap g, whatever cap (dom) gave T.  The ordinals exist in the example
+  (`ρ''`, `σ''` in `Calc/Examples.lean`: ρ_T < σ'' < ρ'' < T).
+* Then the function of a (dom) cap is never used by a reflection, which may also remove Finding 12: Lemma 5.12 would lower the functions of
+  reflections, not of (dom) caps.  To check: the measure α(Q) of 5.12, Recapping 1.3.2, and Lemma 5.18, Case 2.2 (σ > ρ_Q(S) in Def. 5.16.2a).
+
 ## Findings 1–6 checked against the PDF
 
 * 3 (Def. 3.34), 4 (3.31.3–4) and 6 (3.31.2 with Lemmas 5.1, 5.8.3 and Def. 3.61): the clauses read as quoted.
