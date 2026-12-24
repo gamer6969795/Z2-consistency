@@ -286,6 +286,44 @@ Not checked: whether §§4–7 use α[ρ/T] with T ∈ SSt^M \ SSt for other α.
 
 Both examples are checked in `F4/Examples.lean`.
 
+## §7.1 and Lemma 7.16: distinguished sets (`Dist/Basic.lean`)
+
+Proved for any order with the operations of §7.1 (structure `DF`: α^{†i}, α^{-i}, C^α(X), Prop. 7.2 repaired):
+Lemmas 7.7, 7.8, 7.9, 7.10, Props. 7.11, 7.15, and Lemma 7.16 with two more hypotheses (`lemma716`).
+No large cardinals here.  **Not done: that OT(𝕀_N) satisfies `DF`** (Prop. 7.2 is only tested on terms), and that the two
+new hypotheses hold where Lemma 7.16 is applied.  Lean's logic is far stronger than Σ¹_{N+2}-DC + BI; nothing is
+claimed about the strength of the axioms used.
+
+## Finding 9: Prop. 7.2.2 is false as stated
+
+α ≤ β < α^{†0} ⇒ C^β(P) = C^α(P).  Let ρ = ψ_{0^†}(0), P = {ρ}, α = 𝕀[ρ], β = α + 1.  Then ρ ∈ P ∩ α and α ∈ N(ρ), so
+α ∈ C^α(P) by 7.1.6; but α ∉ P and β > α, so no clause puts α into C^β(P).  The hypothesis of 7.2 holds (P has no
+element ≥ α), and α^{†0} > β.  Checked on terms in `Dist/Examples.lean`.
+* Repair: assume "α ∈ C^α(P) ⇒ α ∈ P" if α is one of 𝕀[ρ], T^{†i}, T^{†i}[ρ/S] (`DF.cut2`).  Test, 2 pools of 160 terms,
+  876 pairs α ≤ β in one cell, 3 sets P each: Prop. 7.2.2 failed 1238 times, always for such α ∈ C^α(P) \ P; 7.2.1 never failed.
+  (The cells were computed from the regular terms occurring in the pool.)
+* Consequence: Claims 7.17 and 7.18 (Case 1, i = 0) use 7.2.2 for α ∈ 𝒢^Y, α possibly not in Y.  7.17 can be proved anyway, since
+  α ∈ P₀.  Case 1 needs in addition that regular β < α with β^{†0} = α^{†0}, β ∈ C^β(Y), are in Y (`H77'`).  This is not
+  vacuous: 𝕀[ψ_S(0)] < ψ_S^{0 ↦ 1}(0), with no regular term in between as far as I can see (by hand).  It should follow
+  from ρ ∈ Y ⇒ N(ρ) ⊂ Y, cf. Prop. 7.34 and Lemma 7.33; not proved.
+
+## Finding 10: (78) and Lemma 7.16 are false as stated
+
+(78) says 𝒲_{i+1}^β(Y) ∩ β^{†(i+1)} = Y ∩ β^{†(i+1)} for i < N, with no condition on β.  For Y = ∅, β = 0 it contradicts
+Prop. 7.21, where 0 ∈ 𝒲_N^0(∅).  Lemma 7.8.2 gives it only when Y has a point near β.  It is used without such a point in Claim 7.18,
+Case 2, and in Claim 7.19, Case 3 (Y < β^{-N}).
+
+Lemma 7.16 itself fails (N = 1): let S = 0^†, κ = ψ_𝕀(0), Y an N-distinguished set with 0, Ω ∈ Y and Y < S (take
+𝒲_1^0(∅) ∩ S, enlarged by Ω as in 7.21).
+* κ ∈ 𝒢^Y: κ ∈ C^κ(Y) by 7.1.4, and C^κ(Y) ∩ κ ⊂ Y, as S ∉ C^κ(Y).  (77) holds for κ vacuously, as κ^{-1} = κ.
+* S ∈ 𝒲_1^S(Y) by the proof of Lemma 7.20.  If P₁ = 𝒲_1^κ(Y) ∩ κ^† were distinguished and κ ∈ P₁, then S ∈ P₁ ∩ κ = Y, but S ∉ Y.
+The last step is `needs_h78` in `Dist/Basic.lean` (from the hypotheses there); that κ, S, Y satisfy them is an argument on paper, with
+C^κ(Y) ∩ κ < S tested on 2 pools (30 and 38 such terms).  It relies on Lemma 7.20, and on reading 7.1.6 so that T^{†k} ∈ C^α(X) for T ∈ C^α(X),
+T^{†k} ≥ α: Lemma 7.20 cites 7.1.6 for this, but N(ρ) in Def. 6.4 contains T^{†k} only for T ∈ Ψ below some S ∈ SSt^M \ SSt.
+* Repair: assume that for 1 ≤ i ≤ N and β < α^{-i} (and β ≥ α^{-(i+1)} if i < N), Y has a point y ≥ β^{-i} (y < β^{†(i+1)} if i < N): `H78`.
+* Effect: probably local.  For Lemma 7.20 and Props. 7.21, 7.22 the condition holds (checked by hand).  In Lemma 7.26 it is missing for η ∈ Ψ_𝕀;
+  the application in Prop. 7.27 uses a Z closed under †k (Lemma 7.23), where it should hold.  Not proved.
+
 ## Findings 1–6 checked against the PDF
 
 * 3 (Def. 3.34), 4 (3.31.3–4) and 6 (3.31.2 with Lemmas 5.1, 5.8.3 and Def. 3.61): the clauses read as quoted.
@@ -534,7 +572,8 @@ Semantic choices (none affects the syntactic order):
 
 ## What remains
 
-1. The well-foundedness proof, §§6–7, with the repaired order.
+1. The well-foundedness proof, §§6–7, with the repaired order.  Done: the abstract part of §7.1 and Lemma 7.16 (`Dist/Basic.lean`).
+   Next: instantiate `DF` with OT(𝕀_N) (α^{†i}, α^{-i}, C^α(X), Prop. 7.2), then 7.20–7.23, 7.26 with `H77'`, `H78`.
 2. Lemma 3.42 and Props. 3.26/3.27 for the repaired definitions.
 3. Totally indescribable cardinals satisfy every `StL i`.
 4. Instantiate `NotationSystem` in `Skeleton.lean` with OT(𝕀_N) (`F4.Sem.OTN`).
