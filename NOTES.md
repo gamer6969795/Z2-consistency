@@ -467,6 +467,26 @@ Worked through on paper (not written out in full):
   (φ_{d_i}(a₀) ≥ a), so neither induction applies.  Possible way out: a Recapping that lowers **all** guarded ordinals at S with s > b at once.
   Not checked.
 
+### Candidate 2 fails: Capping 5.1 cannot produce reflections with own caps
+
+The simultaneous Recapping was not needed to see this.
+* With an own cap ρ' (used by no other inference), the premises already give the conclusion without any reflection.  Replace ρ' by σ in an
+  (r3) premise.  This is valid for a passive cap: ⋀-branches are pruned to M_σ, ⋁-witnesses lie in H_γ[Θ] ⊂ M_σ, and inner classes are unchanged
+  if ρ' stays in the family.  Then cut ¬δ_ι^{(σ)} against ∆^{(σ)} of (r4) (Reduction 5.4).  What is left is Γ, derived over Q ∪ {ρ', σ}.
+* A rule that weak cannot carry the stability axioms.  Capping 5.1, Case 2 builds the (r3) premises by Tautology 4.36.1 as ¬B(u)^{(τ̄)}, A_ι^{(τ̄)}, with
+  the **same** cap on the context formula ¬B(u) and on the reflected A_ι.  With A_ι capped ρ' ≠ ρ_S this is not a tautology: Tautology 4.36.2
+  across two caps gives (A[ρ_S/S])^{(ρ')}, a collapsed formula, not A_ι^{(ρ')}.
+* So a reflection must use the cap that its context formulas carry.  That is the source of both gaps: Finding 11 needs the cap of a stable ordinal
+  added by (dom) to be at least the function of every pending reflection (Lemma 4.35), and Finding 12 needs the caps that (dom) gives to new stable
+  ordinals to be lowered.  A lowered cap h^b(g; a) is not ≥ g (it is larger at b and 0 above b).  I see no definition of (dom) that meets both.
+
+### Finding 15 (small): Recapping 5.7, Case 1.3.2 assumes rk(Γ) ≥ S_m
+
+The new inference (i_m-rfl_{S_m}(g₁, b, g₀, Γ)) needs S_m ≤ rk(Γ) by (r1), and its premises range over S_m ≤ T ≤ rk(Γ).  Nothing gives S_m ≤ rk(Γ):
+in the final application the end-sequent is θ^{L_Ω}, of rank < 0^† ≤ S_m.  Then the inference is not allowed, and with an empty range of T it would
+have no premises.  Repair: allow rk(∆) < S in (r1), with T = S as the only premise level.  Lemma 5.18, Case 2.2 goes through unchanged
+(∆^{[σ/S]} ≡ ∆ for rk(∆) < S).
+
 ## Findings 1–6 checked against the PDF
 
 * 3 (Def. 3.34), 4 (3.31.3–4) and 6 (3.31.2 with Lemmas 5.1, 5.8.3 and Def. 3.61): the clauses read as quoted.
@@ -719,7 +739,7 @@ Semantic choices (none affects the syntactic order):
 OT(𝕀_N) and OT(𝕀_ω), and TI comes from `OTN_wf` under `LC`, for all N, with collapse.  Order of work:
 
 1. **Repair §5 on paper**: one definition of (dom), good extension and (rfl) for which Lemmas 5.2, 5.3 and 5.12 hold (Findings 11–13).
-   Candidate tried: cap floors (see below).  It fails at Recapping 5.7, Case 1.3.2.  No repair known.
+   Tried: cap floors (fails at Recapping 1.3.2) and own caps (cannot be produced by Capping 5.1).  No repair known.
    Until then the calculus of Def. 4.33 should not be formalised as written.
 2. Formalise that calculus, for all N at once, not a sequence of fragments.
 3. Embedding (4.17, 4.18), then cut-elimination and collapsing (4.22, 4.24, 5.5–5.28).
