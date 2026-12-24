@@ -306,9 +306,9 @@ Lean is far stronger than Σ¹_{N+2}-DC + BI, and 𝒲_{N+1} is used as a set, s
   below η are ≺ η, and their codes o(f) decrease along C^𝕀(𝒲), which is well-ordered.
 
 **Not done.**
-* N ≥ 2: `key2` has the hypothesis `st`: (i+1)-stable s ∈ 𝒢^𝒲 below η, i + 1 < N, are in 𝒲.  It comes from (78), for which the paper gives no
-  valid argument (Finding 10).  For N = 1 it is vacuous.  I expect it to need the monotonicity of p_S (Prop. 6.6), whose proof uses (11), which
-  `isF` does not impose.
+* N ≥ 2: `wf_of_Stb` proves the collapse-free part of OT(𝕀_N) well-founded from one statement, `Stb N`: (i+1)-stable s ∈ 𝒢^𝒲, i + 1 < N,
+  are in 𝒲.  It comes from (78), for which the paper gives no valid argument (Finding 10).  For N = 1 it is vacuous.  I expect it to need the monotonicity of p_S (Prop. 6.6), whose proof uses (11), which
+  `isF` does not impose; with p_S(ψ^f_S(a)) := max{a, p_S(a), p_S(f)} instead, (11) should not be needed (idea only).
 * Collapsed terms: hypothesis `NC` of `key2`, and the components 𝕀[ρ], S^{†i}[ρ/S] in `St`; needs K-conditions to be preserved by [ρ/S]
   (Lemma 3.42.3 for the repaired definitions).
 
@@ -591,7 +591,7 @@ Semantic choices (none affects the syntactic order):
 ## What remains
 
 1. The well-foundedness proof, §§6–7, with the repaired order.  Done: the abstract part of §7.1 and Lemma 7.16 (`Dist/Basic.lean`).
-   Done: the whole proof for N = 1 without collapse (`Dist/Final.lean`).  Open: collapse, and N ≥ 2 (hypothesis `st`).
+   Done: the whole proof for N = 1 without collapse (`Dist/Final.lean`).  Open: collapse, and N ≥ 2 (`Stb N`).
 2. Lemma 3.42 and Props. 3.26/3.27 for the repaired definitions.
 3. Totally indescribable cardinals satisfy every `StL i`.
 4. Instantiate `NotationSystem` in `Skeleton.lean` with OT(𝕀_N) (`F4.Sem.OTN`).

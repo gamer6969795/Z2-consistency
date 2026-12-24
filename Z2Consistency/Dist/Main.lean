@@ -554,8 +554,12 @@ theorem bad_shape {γ : TV N false} (hG : γ ∈ (TF N false h1).G (TF N false h
     rintro rfl
     exact hn (prop722 (psi_lt _ _ _ _ le_rfl vγ.1) hG')
 
-/-- **Main lemma** (instead of 7.33–7.39), N = 1, without collapse: ψ_p^n(c) ∈ 𝒲 for p, n, c ∈ K = C^𝕀(𝒲). -/
-theorem St (hN : N = 1) {c : TV N false} (hc : c ∈ CC (tI N false) (TF N false h1).WN1) : ∀ n ∈ CC (tI N false) (TF N false h1).WN1, ∀ p ∈ CC (tI N false) (TF N false h1).WN1, ∀ v : V N false (.psi p.1 n.1 c.1),
+/-- The one missing statement for N ≥ 2: (i+1)-stable elements of 𝒢^𝒲, i + 1 < N, are in 𝒲. -/
+def Stb (N : ℕ) (h1 : 1 ≤ N) : Prop := ∀ i, i + 1 < N → ∀ s ∈ (TF N false h1).G (TF N false h1).WN1, StS i s.1 → s ∈ (TF N false h1).WN1
+theorem Stb_one : Stb 1 le_rfl := fun i hi => absurd hi (by omega)
+
+/-- **Main lemma** (instead of 7.33–7.39), without collapse, from `Stb` (which holds for N = 1): ψ_p^n(c) ∈ 𝒲 for p, n, c ∈ K = C^𝕀(𝒲). -/
+theorem St (hN : Stb N h1) {c : TV N false} (hc : c ∈ CC (tI N false) (TF N false h1).WN1) : ∀ n ∈ CC (tI N false) (TF N false h1).WN1, ∀ p ∈ CC (tI N false) (TF N false h1).WN1, ∀ v : V N false (.psi p.1 n.1 c.1),
     (⟨_, v⟩ : TV N false) ∈ (TF N false h1).WN1 := by
   have hX : (TF N false h1).DN (TF N false h1).WN1 := DF.WN1_DN
   have z0 : t0 N false ∈ (TF N false h1).WN1 := zero_mem
@@ -710,7 +714,7 @@ theorem St (hN : N = 1) {c : TV N false} (hc : c ∈ CC (tI N false) (TF N false
     obtain ⟨π, b, eγ⟩ := hγ
     obtain ⟨γ, vγ⟩ := γ
     simp only at eγ; subst eγ
-    refine bad (key2 (η := ⟨_, vγ⟩) rfl vγ.wd gG (fun γ' gG' l' A' => ?_) (fun i hi => absurd hi (by omega)) (nc_false _))
+    refine bad (key2 (η := ⟨_, vγ⟩) rfl vγ.wd gG (fun γ' gG' l' A' => ?_) (fun i hi s hs h _ => hN i hi s hs h) (nc_false _))
     by_contra bad'
     have A'' : ∀ y ∈ (TF N false h1).WN1, y < x → y < γ' := fun y hy h => A' y hy (A y hy h)
     have hu' := und γ' gG' (lt_trans l' γx) A'' bad'
@@ -780,14 +784,14 @@ theorem St (hN : N = 1) {c : TV N false} (hc : c ∈ CC (tI N false) (TF N false
       have up := upK (h1 := h1) (a := x) rc (fun u r hu l => LIH u r.1 hu l) (fun q m h vu r l' kq km kh =>
         SIH q m h vu ((Klt_psi vu vz vz.psi.2.2 r.2 (fun h => l' (h.trans l))).1.trans_le hb) kq km kh)
       exact ⟨up π _ ⟨by simp; omega, o1⟩ q.2.1, up g _ ⟨by simp; omega, o2⟩ q.2.2.1, up b _ ⟨by simp, o3⟩ q.2.2.2⟩
-  refine key2 (η := x) rfl v.wd xG (fun γ gG γx A => ?_) (fun i hi => absurd hi (by omega)) (nc_false _)
+  refine key2 (η := x) rfl v.wd xG (fun γ gG γx A => ?_) (fun i hi s hs h _ => hN i hi s hs h) (nc_false _)
   by_contra bad
   have hu := und γ gG γx A bad
   obtain ⟨π, g, b, vγ, rfl, hπ⟩ := bad_shape gG bad
   exact bad (none ⟨g, vγ.psi.2.1⟩ (code π g b vγ gG hu) _ gG γx A ⟨π, b, rfl⟩)
 
-/-- Every collapse-free term of OT(𝕀₁) is in C^𝕀(𝒲). -/
-theorem all_K (hN : N = 1) : ∀ u : T, ∀ vu : V N false u, (⟨u, vu⟩ : TV N false) ∈ CC (tI N false) (TF N false h1).WN1 := by
+/-- Every collapse-free term is in C^𝕀(𝒲). -/
+theorem all_K (hN : Stb N h1) : ∀ u : T, ∀ vu : V N false u, (⟨u, vu⟩ : TV N false) ∈ CC (tI N false) (TF N false h1).WN1 := by
   have hX : (TF N false h1).DN (TF N false h1).WN1 := DF.WN1_DN
   intro u
   induction u with
@@ -806,15 +810,17 @@ theorem all_K (hN : N = 1) : ∀ u : T, ∀ vu : V N false u, (⟨u, vu⟩ : TV 
     exact K_of_mem hX (St hN (c := ⟨c, v.psi.2.2⟩) (i3 v.psi.2.2) ⟨n, v.psi.2.1⟩ (i2 v.psi.2.1) ⟨p, v.psi.1⟩ (i1 v.psi.1) v)
 end
 
-/-- **Well-foundedness of the collapse-free part of OT(𝕀₁)**, by distinguished sets.  Coded terms; the proof uses `LC` only for the
-    order laws of Def. 3.35, not the well-foundedness of the ordinals. -/
-theorem wf_collapse_free : WellFounded (fun x y : TV 1 false => x < y) := by
-  have hX : (TF 1 false le_rfl).DN (TF 1 false le_rfl).WN1 := DF.WN1_DN
+/-- Well-foundedness of the collapse-free part of OT(𝕀_N) from `Stb`, by distinguished sets.  Coded terms.
+    `LC` is used for facts about the order of Def. 3.35. -/
+theorem wf_of_Stb (hN : Stb N h1) : WellFounded (fun x y : TV N false => x < y) := by
+  have hX : (TF N false h1).DN (TF N false h1).WN1 := DF.WN1_DN
   have wo := prop713 hX zero_mem Om_mem
-  have all : ∀ a : TV 1 false, a ∈ W (CC (tI 1 false) (TF 1 false le_rfl).WN1) → Acc (fun x y : TV 1 false => x < y) a := by
+  have all : ∀ a : TV N false, a ∈ W (CC (tI N false) (TF N false h1).WN1) → Acc (fun x y : TV N false => x < y) a := by
     rintro a ⟨-, ac⟩
     induction ac with
-    | intro a _ ih => exact Acc.intro _ (fun y hy => ih y ⟨hy, all_K rfl y.1 y.2⟩)
-  exact ⟨fun a => all a (wo (all_K (h1 := le_rfl) rfl a.1 a.2))⟩
+    | intro a _ ih => exact Acc.intro _ (fun y hy => ih y ⟨hy, all_K hN y.1 y.2⟩)
+  exact ⟨fun a => all a (wo (all_K hN a.1 a.2))⟩
+/-- **Well-foundedness of the collapse-free part of OT(𝕀₁)**, by distinguished sets. -/
+theorem wf_collapse_free : WellFounded (fun x y : TV 1 false => x < y) := wf_of_Stb Stb_one
 #print axioms wf_collapse_free
 end Z2Consistency.Dist
