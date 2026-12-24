@@ -65,6 +65,10 @@ functions with larger values. This looks like an oversight in the definition.
 collapsed stable (T ∈ SSt^M \ SSt), 𝕀[τ] ≥ ρ is left fixed, against the first sentence of Def. 3.33, and the order
 is reversed; Lemma 3.42 is not contradicted, as it is stated for SSt only. `F4/` uses a natural repair of both.
 
+**What is left for Con(Z₂)** (`Z2_consistent_of_analysis`, in `Z2Consistency/Assembly.lean`): with OT(𝕀_N) plugged into the skeleton, and its
+well-foundedness taken from `OTN_wf` under `LC`, the only input still assumed is the analysis of each fragment (§§2, 4, 5: embedding and
+cut-elimination), including that every Z₂-proof lies in a fragment.
+
 **Well-foundedness by distinguished sets (§7) is proved for the collapse-free part of OT(𝕀₁)**
 (`Z2Consistency.Dist.OT1_collapse_free_wf`, in `Z2Consistency/Dist/Final.lean`), under `LC`, which is used for facts about the order. It follows
 Arai's method with repairs, and does without the ranks of §6. Two steps of the paper are false as written: Prop. 7.2.2 (Finding 9:

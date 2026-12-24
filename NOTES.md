@@ -590,11 +590,19 @@ Semantic choices (none affects the syntactic order):
 
 ## What remains
 
-1. The well-foundedness proof, §§6–7, with the repaired order.  Done: the abstract part of §7.1 and Lemma 7.16 (`Dist/Basic.lean`).
-   Done: the whole proof for N = 1 without collapse (`Dist/Final.lean`).  Open: collapse, and N ≥ 2 (`Stb N`).
-2. Lemma 3.42 and Props. 3.26/3.27 for the repaired definitions.
-3. Totally indescribable cardinals satisfy every `StL i`.
-4. Instantiate `NotationSystem` in `Skeleton.lean` with OT(𝕀_N) (`F4.Sem.OTN`).
+**For the end theorem** (`Z2_consistent_of_analysis`, `Assembly.lean`): only the analysis of each fragment.  `NotationSystem` is instantiated with
+OT(𝕀_N) and OT(𝕀_ω), and TI comes from `OTN_wf` under `LC`, for all N, with collapse.  Order of work:
+
+1. Check §§4–5 on paper first, starting with Lemmas 5.7, 5.12, 5.18, 5.24, where the finite functions, o(f) and [ρ/S] are used (Findings 2–8).
+2. Formalise one calculus, for all N at once, in the final form (Def. 4.32), not a sequence of fragments.
+3. Embedding (4.17, 4.18), then cut-elimination and collapsing (4.22, 4.24, 5.5–5.28).
+4. Replace the interface `GentzenAnalysis`: its one-step `reduce` is Gentzen's pattern, while Arai transforms infinitary derivations with
+   ordinal bounds.
+5. Lemma 3.42 for the repaired definitions, as §§4–5 collapse derivations by [ρ/S].
+
+**Not needed for the end theorem** (they check further parts of the paper):
+* §7 with collapse, and for N ≥ 2 (`Stb N`).  Done: N = 1 without collapse (`Dist/Final.lean`).
+* Props. 3.26/3.27 for the repaired definitions; that totally indescribable cardinals satisfy every `StL i`.
 
 Well-foundedness of OT(𝕀_N) is assumed in the paper's Thm. 1.1 ("We prove
 Theorem 1.1 assuming that the notation system OT(𝕀_N) is a well ordering"),
